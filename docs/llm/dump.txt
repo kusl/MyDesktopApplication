@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Sat Dec  5 06:32:45 PM EST 2026
+Generated: Sat Dec  5 06:35:12 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -651,7 +651,7 @@ SIZE: 2.48 KB
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <EFCoreVersion>11.0.0</EFCoreVersion>
     <MicrosoftExtensionsVersion>11.0.0</MicrosoftExtensionsVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
@@ -689,8 +689,8 @@ SIZE: 2.48 KB
 
   <ItemGroup Label="Testing - Apache-2.0 / BSD / MIT">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
