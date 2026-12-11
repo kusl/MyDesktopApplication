@@ -1291,4 +1291,249 @@ Matched fields: summary
 real	0m0.549s
 user	0m0.459s
 sys	0m0.136s
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ time dnf info java-25-openjdk-devel
+Updating and loading repositories:
+Last metadata expiration check: 0:05:41 ago on 2026-12-11 21:45:56.
+Repositories loaded.
+Available packages
+Name           : java-25-openjdk-devel
+Epoch          : 1
+Version        : 25.0.5.1.2
+Release        : 1.1.fc45
+Architecture   : x86_64
+Download size  : 6.1 MiB
+Installed size : 11.6 MiB
+Source         : java-25-openjdk-25.0.5.1.2-1.1.fc45.src.rpm
+Repository     : updates
+Summary        : OpenJDK 25 Development Environment
+URL            : http://openjdk.java.net/
+License        : Apache-1.1 AND Apache-2.0 AND LicenseRef-Callaway-BSD AND LicenseRef-Callaway-BSD-with-advertising AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-Callaway-GPLv2-with-exceptions AND IJG AND 
+               : LicenseRef-Callaway-LGPLv2+ AND LicenseRef-Callaway-MIT AND MPL-2.0 AND LicenseRef-Callaway-Public-Domain AND W3C AND Zlib AND ISC AND FTL AND LicenseRef-RSA
+Description    : The OpenJDK 25 development tools.
+Vendor         : Fedora Project
+
+real	0m0.534s
+user	0m0.429s
+sys	0m0.154s
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ cat ~/.bashrc 
+# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
+fi
+
+# User specific environment
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+fi
+export PATH
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
+# export SYSTEMD_PAGER=
+
+# User specific aliases and functions
+if [ -d ~/.bashrc.d ]; then
+    for rc in ~/.bashrc.d/*; do
+        if [ -f "$rc" ]; then
+            . "$rc"
+        fi
+    done
+fi
+unset rc
+
+# fnm
+FNM_PATH="/home/kushal/.local/share/fnm"
+if [ -d "$FNM_PATH" ]; then
+  export PATH="$FNM_PATH:$PATH"
+  eval "`fnm env`"
+fi
+
+# Android SDK for .NET
+[ -f ~/.android-env.sh ] && source ~/.android-env.sh
+
+export JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk
+export PATH=$JAVA_HOME/bin:$PATH
+
+alias syncmail='bash /home/kushal/src/bash/sync-mail.sh'
+alias updatefedora='bash /home/kushal/src/bash/update.sh'
+alias sysinfo='bash ~/src/bash/system-info.sh'
+export MYIMAPDOWNLOADER_ARCHIVE=~/Documents/mail/
+
+. "$HOME/.cargo/env"
+
+
+# Load Angular CLI autocompletion.
+source <(ng completion script)
+export PATH="$PATH:$HOME/.dotnet/tools"
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ vim ~/.bashrc 
+bash: vim: command not found...
+Install package 'vim-enhanced' to provide command 'vim'? [N/y] 
+
+
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ nano ~/.bashrc 
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ cat ~/.bashrc 
+# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
+fi
+
+# User specific environment
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+fi
+export PATH
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
+# export SYSTEMD_PAGER=
+
+# User specific aliases and functions
+if [ -d ~/.bashrc.d ]; then
+    for rc in ~/.bashrc.d/*; do
+        if [ -f "$rc" ]; then
+            . "$rc"
+        fi
+    done
+fi
+unset rc
+
+# fnm
+FNM_PATH="/home/kushal/.local/share/fnm"
+if [ -d "$FNM_PATH" ]; then
+  export PATH="$FNM_PATH:$PATH"
+  eval "`fnm env`"
+fi
+
+# Android SDK for .NET
+[ -f ~/.android-env.sh ] && source ~/.android-env.sh
+
+# export JAVA_HOME=/usr/lib/jvm/java-17-temurin-jdk
+# export PATH=$JAVA_HOME/bin:$PATH
+
+alias syncmail='bash /home/kushal/src/bash/sync-mail.sh'
+alias updatefedora='bash /home/kushal/src/bash/update.sh'
+alias sysinfo='bash ~/src/bash/system-info.sh'
+export MYIMAPDOWNLOADER_ARCHIVE=~/Documents/mail/
+
+. "$HOME/.cargo/env"
+
+
+# Load Angular CLI autocompletion.
+source <(ng completion script)
+export PATH="$PATH:$HOME/.dotnet/tools"
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ sysinfo
+==================== System Information ====================
+Captured: 2026-12-11 16:53:24 EST
+
+[ Host Identity ]
+  Transient hostname: fedora
+  Static hostname: (unset)
+  Icon name: computer-laptop
+  Chassis: laptop 💻
+  Machine ID: 010a55e4cf364b42ae66c53ffbf5ae58
+  Boot ID: 091b98b1c81240599e658ccd59c4b93c
+  Operating System: Fedora Linux 45 (Workstation Edition)
+  CPE OS Name: cpe:/o:fedoraproject:fedora:45
+  OS Support End: Wed 2027-12-08
+  OS Support Remaining: 11month 3w 5d
+  Kernel: Linux 7.3.8-300.fc45.x86_64
+  Architecture: x86-64
+  Hardware Vendor: Acer
+  Hardware Model: Swift SFG14-63T
+  Hardware SKU: 0000000000000000
+  Hardware Version: V1.08
+  Firmware Version: V1.08
+  Firmware Date: Fri 2024-11-15
+  Firmware Age: 2y 3w 5d
+
+[ Hardware Info ]
+  Vendor:   Acer
+  Product:  Swift SFG14-63T
+  Board:    Manatee_HKH
+  BIOS:     V1.08 (11/15/2024)
+  Serial:   (unavailable)
+
+[ Thermal Status ]
+  acpitz             : 46°C
+
+[ CPU Performance ]
+  Model:    AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+  Cores:    16 (logical)
+  Avg Clock: 3352 MHz
+    policy0   : 3818 MHz
+    policy1   : 3287 MHz
+    policy2   : 3454 MHz
+    policy3   : 3279 MHz
+    policy4   : 1093 MHz
+    policy5   : 3306 MHz
+    policy6   : 1093 MHz
+    policy7   : 1093 MHz
+    policy8   : 3584 MHz
+    policy9   : 1093 MHz
+    policy10  : 4793 MHz
+    policy11  : 1093 MHz
+    policy12  : 3273 MHz
+    policy13  : 3274 MHz
+    policy14  : 3284 MHz
+    policy15  : 1093 MHz
+  Load Avg:  0.28 (1m)  0.66 (5m)  0.64 (15m)
+
+[ Power / Battery ]
+  Acer Health Mode: Enabled (80% cap)
+  state:               fully-charged
+  capacity-level:      Normal
+  percentage:          100%
+  capacity:            88.3224%
+
+[ Firmware ]
+  BIOS date: 11/15/2024
+  (run 'fwupdmgr get-updates' for available firmware updates)
+============================================================
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ time sudo date; time sudo dnf install java-25-openjdk-devel; time sudo date;
+Place your right index finger on the fingerprint reader
+Failed to match fingerprint
+Place your right index finger on the fingerprint reader
+Fri Dec 11 04:54:14 PM EST 2026
+
+real	0m5.603s
+user	0m0.007s
+sys	0m0.012s
+Updating and loading repositories:
+ Fedora 45 - x86_64 - Updates                                                                                                                                               100% | 315.9 KiB/s |  18.3 KiB |  00m00s
+Repositories loaded.
+Package                                                                 Arch             Version                                                                  Repository                                    Size
+Installing:
+ java-25-openjdk-devel                                                  x86_64           1:25.0.5.1.2-1.1.fc45                                                    updates                                   11.6 MiB
+Installing dependencies:
+ java-25-openjdk                                                        x86_64           1:25.0.5.1.2-1.1.fc45                                                    updates                                  961.0 KiB
+
+Transaction Summary:
+ Installing:         2 packages
+
+Total size of inbound packages is 7 MiB. Need to download 7 MiB.
+After this operation, 13 MiB extra will be used (install 13 MiB, remove 0 B).
+Is this ok [y/N]: y
+[1/2] java-25-openjdk-1:25.0.5.1.2-1.1.fc45.x86_64                                                                                                                          100% |   3.0 MiB/s | 374.0 KiB |  00m00s
+[2/2] java-25-openjdk-devel-1:25.0.5.1.2-1.1.fc45.x86_64                                                                                                                    100% |  17.3 MiB/s |   6.1 MiB |  00m00s
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+[2/2] Total                                                                                                                                                                 100% |  15.9 MiB/s |   6.5 MiB |  00m00s
+Running transaction
+[1/4] Verify package files                                                                                                                                                  100% |  90.0   B/s |   2.0   B |  00m00s
+[2/4] Prepare transaction                                                                                                                                                   100% |   8.0   B/s |   2.0   B |  00m00s
+[3/4] Installing java-25-openjdk-1:25.0.5.1.2-1.1.fc45.x86_64                                                                                                               100% |  16.8 MiB/s | 962.2 KiB |  00m00s
+[4/4] Installing java-25-openjdk-devel-1:25.0.5.1.2-1.1.fc45.x86_64                                                                                                         100% |  18.4 MiB/s |  11.6 MiB |  00m01s
+Complete!
+
+real	0m4.582s
+user	0m0.007s
+sys	0m0.006s
+Fri Dec 11 04:54:18 PM EST 2026
+
+real	0m0.028s
+user	0m0.003s
+sys	0m0.008s
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ javac --version
+javac 17.0.20
 kushal@fedora:~/src/dotnet/MyDesktopApplication$ 
