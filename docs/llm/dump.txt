@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Fri Dec 11 04:45:54 PM EST 2026
+Generated: Fri Dec 11 04:56:09 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -25,6 +25,8 @@ DIRECTORY STRUCTURE:
 │   │       ├── MyDesktopApplication-net11.tar.gz
 │   │       ├── claude.md
 │   │       ├── commands.txt
+│   │       ├── gemini
+│   │       │   └── 1.md
 │   │       ├── gemini.md
 │   │       ├── github-logs.txt
 │   │       ├── grok.md
@@ -861,12 +863,12 @@ so it gets fixed as quickly as possible.
 
 ================================================================================
 FILE: global.json
-SIZE: .17 KB
+SIZE: .16 KB
 ================================================================================
 
 {
   "sdk": {
-    "version": "11.0.100-rc.1",
+    "version": "11.0.100",
     "allowPrerelease": true,
     "rollForward": "latestFeature"
   },
