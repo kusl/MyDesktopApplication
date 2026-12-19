@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 
-    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <EFCoreVersion>11.0.1</EFCoreVersion>
     <MicrosoftExtensionsVersion>11.0.1</MicrosoftExtensionsVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
