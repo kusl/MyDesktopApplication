@@ -6,7 +6,7 @@
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <EFCoreVersion>11.0.1</EFCoreVersion>
     <MicrosoftExtensionsVersion>11.0.1</MicrosoftExtensionsVersion>
-    <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
+    <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia - MIT">
