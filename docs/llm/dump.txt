@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Sun Dec 20 09:40:52 PM EST 2026
+Generated: Sun Dec 20 10:45:11 PM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -18,11 +18,13 @@ DIRECTORY STRUCTURE:
 ├── MyDesktopApplication.slnx
 ├── README.md
 ├── docs
+│   ├── design-notes.md
 │   ├── llm
 │   │   ├── dump.txt
 │   │   ├── output.txt
 │   │   └── vendor
 │   │       ├── MyDesktopApplication-net11.tar.gz
+│   │       ├── MyDesktopApplication-update.tar.gz
 │   │       ├── claude
 │   │       │   └── 1.md
 │   │       ├── claude.md
@@ -62,13 +64,22 @@ DIRECTORY STRUCTURE:
 │   │   │   ├── Country.cs
 │   │   │   ├── EntityBase.cs
 │   │   │   ├── GameState.cs
-│   │   │   └── QuestionType.cs
+│   │   │   ├── MatchVote.cs
+│   │   │   ├── QuestionType.cs
+│   │   │   └── SwipeVote.cs
 │   │   ├── Interfaces
+│   │   │   ├── IDataExchangeService.cs
 │   │   │   ├── IFeedbackService.cs
 │   │   │   ├── IGameStateRepository.cs
 │   │   │   ├── IGameTelemetry.cs
-│   │   │   └── IRepository.cs
-│   │   └── MyDesktopApplication.Core.csproj
+│   │   │   ├── IMatchVoteRepository.cs
+│   │   │   ├── IRepository.cs
+│   │   │   └── ISwipeVoteRepository.cs
+│   │   ├── MyDesktopApplication.Core.csproj
+│   │   └── Ranking
+│   │       ├── CountrySelector.cs
+│   │       ├── EloRatingService.cs
+│   │       └── SwipeRankingService.cs
 │   ├── MyDesktopApplication.Desktop
 │   │   ├── App.axaml
 │   │   ├── App.axaml.cs
@@ -85,6 +96,7 @@ DIRECTORY STRUCTURE:
 │   ├── MyDesktopApplication.Infrastructure
 │   │   ├── Data
 │   │   │   ├── AppDbContext.cs
+│   │   │   ├── AppDbInitializer.cs
 │   │   │   └── DesignTimeDbContextFactory.cs
 │   │   ├── DependencyInjection.cs
 │   │   ├── MyDesktopApplication.Infrastructure.csproj
@@ -92,9 +104,13 @@ DIRECTORY STRUCTURE:
 │   │   │   ├── AppTelemetry.cs
 │   │   │   ├── GameTelemetry.cs
 │   │   │   └── ObservabilityExtensions.cs
-│   │   └── Repositories
-│   │       ├── GameStateRepository.cs
-│   │       └── Repository.cs
+│   │   ├── Repositories
+│   │   │   ├── GameStateRepository.cs
+│   │   │   ├── MatchVoteRepository.cs
+│   │   │   ├── Repository.cs
+│   │   │   └── SwipeVoteRepository.cs
+│   │   └── Services
+│   │       └── DataExchangeService.cs
 │   └── MyDesktopApplication.Shared
 │       ├── Audio
 │       │   └── ToneSynthesizer.cs
@@ -105,19 +121,51 @@ DIRECTORY STRUCTURE:
 │       │   └── MotivationalMessages.cs
 │       ├── MyDesktopApplication.Shared.csproj
 │       ├── ServiceCollectionExtensions.cs
-│       └── ViewModels
-│           └── CountryQuizViewModel.cs
+│       ├── Services
+│       │   └── FeedbackSettings.cs
+│       ├── ViewModels
+│       │   ├── CountryQuizViewModel.cs
+│       │   ├── LeaderboardRowViewModel.cs
+│       │   ├── MatchViewModel.cs
+│       │   ├── PageViewModel.cs
+│       │   ├── RanksViewModel.cs
+│       │   ├── SettingsViewModel.cs
+│       │   ├── ShellViewModel.cs
+│       │   └── SwipeViewModel.cs
+│       └── Views
+│           ├── MatchView.axaml
+│           ├── MatchView.axaml.cs
+│           ├── QuizView.axaml
+│           ├── QuizView.axaml.cs
+│           ├── RanksView.axaml
+│           ├── RanksView.axaml.cs
+│           ├── SettingsView.axaml
+│           ├── SettingsView.axaml.cs
+│           ├── ShellView.axaml
+│           ├── ShellView.axaml.cs
+│           ├── SwipeView.axaml
+│           └── SwipeView.axaml.cs
 └── tests
     ├── MyDesktopApplication.Core.Tests
+    │   ├── CountrySelectorTests.cs
+    │   ├── EloRatingServiceTests.cs
     │   ├── GameStateTests.cs
     │   ├── MyDesktopApplication.Core.Tests.csproj
-    │   └── QuestionTypeTests.cs
+    │   ├── QuestionTypeTests.cs
+    │   └── SwipeRankingServiceTests.cs
     ├── MyDesktopApplication.Integration.Tests
+    │   ├── DataExchangeServiceTests.cs
     │   ├── GameStateRepositoryTests.cs
-    │   └── MyDesktopApplication.Integration.Tests.csproj
+    │   ├── MatchVoteRepositoryTests.cs
+    │   ├── MyDesktopApplication.Integration.Tests.csproj
+    │   └── SwipeVoteRepositoryTests.cs
     └── MyDesktopApplication.UI.Tests
         ├── CountryQuizViewModelTests.cs
-        └── MyDesktopApplication.UI.Tests.csproj
+        ├── MatchViewModelTests.cs
+        ├── MyDesktopApplication.UI.Tests.csproj
+        ├── RanksViewModelTests.cs
+        ├── SettingsViewModelTests.cs
+        └── SwipeViewModelTests.cs
 
 FILE CONTENTS:
 ==============
@@ -210,7 +258,7 @@ updates:
 
 ================================================================================
 FILE: .github/workflows/build-and-release.yml
-SIZE: 8.88 KB
+SIZE: 8.33 KB
 ================================================================================
 
 name: Build and Release
@@ -278,10 +326,58 @@ jobs:
       - name: Test
         run: dotnet test --test-modules "tests/*/bin/Release/net11.0/*.Tests.dll"
 
-  build-desktop:
+  prepare-release:
     needs: build-and-test
     if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create or reuse release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          N=${{ github.run_number }}
+          TAG="v1.0.$N"
+          {
+            echo "## MyDesktopApplication v1.0.$N"
+            echo
+            echo "Each platform is built and uploaded independently. If a platform's runner was"
+            echo "unavailable or timed out, the remaining platforms are still released in full here."
+            echo
+            echo "| Platform | Architectures |"
+            echo "|----------|---------------|"
+            echo "| Windows | x64, ARM64 |"
+            echo "| Linux | x64, ARM64 |"
+            echo "| macOS | x64 (Intel), ARM64 (Apple Silicon) |"
+            echo "| Android 7.0+ | APK |"
+            echo
+            echo "### Android (Obtainium)"
+            echo
+            echo "Point Obtainium at this repository's releases. The APK version code is the CI run number."
+          } > release-notes.md
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release-notes.md --draft=false --prerelease=false
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Release v1.0.$N" \
+              --notes-file release-notes.md \
+              --latest
+          fi
+
+  release-desktop:
+    needs: [build-and-test, prepare-release]
+    if: github.event_name == 'push'
     timeout-minutes: 30
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -336,21 +432,22 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path ./publish/* -DestinationPath ./MyDesktopApplication-${{ matrix.rid }}.zip
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.rid }}
-          path: |
-            ./MyDesktopApplication-${{ matrix.rid }}.tar.gz
-            ./MyDesktopApplication-${{ matrix.rid }}.zip
-          if-no-files-found: error
-          retention-days: 7
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release upload "v1.0.${{ github.run_number }}" \
+            MyDesktopApplication-${{ matrix.rid }}.* \
+            --clobber --repo "$GITHUB_REPOSITORY"
 
-  build-android:
-    needs: build-and-test
+  release-android:
+    needs: [build-and-test, prepare-release]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -426,81 +523,14 @@ jobs:
           cp "$APK_PATH" "./MyDesktopApplication-android-${{ github.run_number }}.apk"
           ls -la "./MyDesktopApplication-android-${{ github.run_number }}.apk"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: android
-          path: ./MyDesktopApplication-android-${{ github.run_number }}.apk
-          if-no-files-found: error
-          retention-days: 7
-
-  create-release:
-    needs: [build-and-test, build-desktop, build-android]
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.build-and-test.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          path: ./artifacts
-
-      - name: Prepare release
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          N=${{ github.run_number }}
-          mkdir -p release
-          if [[ -d artifacts ]]; then
-            find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.apk' \) -exec cp {} release/ \;
-          fi
-
-          if [[ -z "$(ls -A release 2>/dev/null)" ]]; then
-            echo "::error::No platform built successfully; nothing to release"
-            exit 1
-          fi
-
-          files=(win-x64.zip win-arm64.zip linux-x64.tar.gz linux-arm64.tar.gz osx-x64.tar.gz osx-arm64.tar.gz "android-$N.apk")
-          labels=("Windows x64" "Windows ARM64" "Linux x64" "Linux ARM64" "macOS x64 (Intel)" "macOS ARM64 (Apple Silicon)" "Android")
-          rows=""
-          for i in "${!files[@]}"; do
-            file="MyDesktopApplication-${files[$i]}"
-            if [[ -f "release/$file" ]]; then
-              rows+="| ${labels[$i]} | \`$file\` |"$'\n'
-            else
-              echo "::warning::${labels[$i]} was not built; releasing the platforms that were"
-            fi
-          done
-
-          {
-            echo "## MyDesktopApplication v1.0.$N"
-            echo
-            echo "| Platform | File |"
-            echo "|----------|------|"
-            printf '%s' "$rows"
-            echo
-            echo "### Android (Obtainium)"
-            echo
-            echo "Point Obtainium at this repository's releases. The APK version code is the CI run number."
-          } > release-notes.md
-
-          cat release-notes.md
-          ls -la release
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Release v1.0.${{ github.run_number }}
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-          body_path: release-notes.md
-          files: ./release/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          gh release upload "v1.0.${{ github.run_number }}" \
+            "MyDesktopApplication-android-${{ github.run_number }}.apk" \
+            --clobber --repo "$GITHUB_REPOSITORY"
 
 
 ================================================================================
@@ -725,7 +755,7 @@ SIZE: .85 KB
 
 ================================================================================
 FILE: README.md
-SIZE: 4.11 KB
+SIZE: 5.45 KB
 ================================================================================
 
 # MyDesktopApplication
@@ -733,7 +763,19 @@ SIZE: 4.11 KB
 [![Build and Release](https://github.com/kusl/MyDesktopApplication/actions/workflows/build-and-release.yml/badge.svg)](https://github.com/kusl/MyDesktopApplication/actions/workflows/build-and-release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Country statistics quiz built with **Avalonia UI 12.2**, **.NET 11**, and **C# 15**. Desktop (Windows, Linux, macOS) and Android from one solution, one shared ViewModel. No ads, no payments, no tracking. Free forever.
+Country statistics app built with **Avalonia UI 12.2**, **.NET 11**, and **C# 15**. Desktop (Windows, Linux, macOS) and Android from one solution, with one shared UI layer. No ads, no payments, no tracking. Free forever.
+
+## What's inside
+
+Five screens, reachable from a bottom navigation bar:
+
+- **Quiz** — the original head-to-head trivia: pick which of two countries ranks higher on population, area, GDP, HDI and more. Scores, streaks and accuracy persist.
+- **Swipe** — "Tinder for countries". Like or dislike one country at a time by dragging the card or tapping the buttons. Every swipe is remembered and recent swipes count more, so your taste can change over time.
+- **Match** — head-to-head preference. Tap the country you prefer; ratings update with an Elo system. Pairings favour close, informative matchups.
+- **Ranks** — leaderboards for both games. Rows show the flag, name and score, and expand to reveal all known statistics for that country.
+- **Data** — toggle sound and haptics, reset everything, and export or import your data to a file (no extra Android permissions; uses the system file picker).
+
+The swipe and match games are independent of quiz right/wrong answers. See [docs/design-notes.md](docs/design-notes.md) for how the rankings are computed.
 
 ## Downloads
 
@@ -746,7 +788,7 @@ Country statistics quiz built with **Avalonia UI 12.2**, **.NET 11**, and **C# 1
 
 Android: point [Obtainium](https://github.com/ImranR98/Obtainium) at the releases. `versionCode` is the CI run number.
 
-If a platform build fails or GitHub cancels its runner, the other platforms still ship as a full release.
+Each platform is built and released independently. If one platform's runner is unavailable or times out, the others still ship as a full release.
 
 ## Quick Start
 
@@ -773,19 +815,19 @@ dotnet test
 
 Every button gives feedback:
 
-- **Sound:** short tones synthesised in code (`ToneSynthesizer`) — no audio assets, no audio packages. Desktop plays them with `winmm` (`PlaySound`) on Windows, `afplay` on macOS, and the first available of `pw-play`, `paplay`, or `aplay` on Linux. Android uses `SoundPool`.
+- **Sound:** short tones synthesised in code (`ToneSynthesizer`) — no audio assets, no audio packages. Cues: tap, correct, incorrect, like, dislike. Desktop plays them with `winmm` (`PlaySound`) on Windows, `afplay` on macOS, and the first available of `pw-play`, `paplay`, or `aplay` on Linux. Android uses `SoundPool`.
 - **Haptics:** Android only (`Vibrator` / `VibratorManager`, requires the `VIBRATE` permission). Desktop has none.
 - **Visual:** buttons scale down briefly while pressed, on every platform.
 
-Cues: tap (any button), correct, incorrect. A 🔊/🔇 toggle in the footer mutes sound and haptics for the session (not persisted — no database change, so existing saves are untouched).
+A single sound/haptics toggle lives on the Data screen and in the quiz footer (session only — no database change).
 
 ## Project Structure
 
 ```
 src/
-  MyDesktopApplication.Core            entities, interfaces (no UI, no IO)
-  MyDesktopApplication.Infrastructure  EF Core SQLite, repositories, OpenTelemetry
-  MyDesktopApplication.Shared          CountryQuizViewModel, converters, tone synthesis
+  MyDesktopApplication.Core            entities, interfaces, ranking + selection math (no UI, no IO)
+  MyDesktopApplication.Infrastructure  EF Core SQLite, repositories, data import/export, OpenTelemetry
+  MyDesktopApplication.Shared          view models, all views (ShellView + screens), converters, tone synthesis
   MyDesktopApplication.Desktop         Windows/Linux/macOS head
   MyDesktopApplication.Android         Android head
 tests/
@@ -794,14 +836,19 @@ tests/
   MyDesktopApplication.UI.Tests
 ```
 
-One `.slnx`, one workflow, one build. Converters and app bootstrap live in `Shared` (no per-platform duplication). Each platform head only registers its own services (database path, feedback implementation).
+One `.slnx`, one workflow, one build. Every view lives once in `Shared`; each platform head only hosts the shared `ShellView` and registers its own services (database path, feedback implementation).
 
 ## Build System
 
-- `global.json` pins the .NET 11 SDK with `rollForward: latestFeature` and `allowPrerelease: true`, so a local `11.0.100-rc` or any newer `11.0.1xx` both work. CI installs `11.0.x`.
+- `global.json` pins the .NET 11 SDK with `rollForward: latestFeature` and `allowPrerelease: true`, so a local `11.0.1xx` RC and newer builds both work. CI installs `11.0.x`.
 - Central Package Management via `Directory.Packages.props`; common settings in `Directory.Build.props`.
 - `TreatWarningsAsErrors` in Release.
-- Android runs on **CoreCLR** (Mono was removed in .NET 11); the old `RunAOTCompilation` / `UseInterpreter` properties are gone.
+- Android runs on **CoreCLR** (Mono was removed in .NET 11).
+- Package and GitHub Action versions are kept current by Dependabot (NuGet and `github-actions`, weekly).
+
+## Database
+
+The app uses EF Core with SQLite. New installs create the full schema; existing databases are patched additively at startup (`AppDbInitializer`) so upgrading never loses saved progress.
 
 ## Dependencies
 
@@ -809,11 +856,11 @@ All MIT, Apache-2.0, or BSD. No package whose use depends on payment of any kind
 
 | | |
 |---|---|
-| UI | Avalonia 12.2.0 (Fluent2 theme) |
+| UI | Avalonia 12.2.2 (Fluent2 theme) |
 | MVVM | CommunityToolkit.Mvvm 8.4.2 |
-| Data | EF Core SQLite 11.0.0 |
-| Telemetry | OpenTelemetry 1.21.0 |
-| Tests | xunit.v3 4.0.3, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet 10.1.1 |
+| Data | EF Core SQLite 11.0.1 |
+| Telemetry | OpenTelemetry 1.22.0 |
+| Tests | xunit.v3 4.0.4, Shouldly 4.3.0, NSubstitute 6.2.0, coverlet 10.1.1 |
 
 ## Supported Platforms
 
@@ -828,6 +875,61 @@ All MIT, Apache-2.0, or BSD. No package whose use depends on payment of any kind
 ## License
 
 MIT License — free for any use. All dependencies are MIT, Apache-2.0, BSD, or Public Domain licensed.
+
+
+================================================================================
+FILE: docs/design-notes.md
+SIZE: 2.62 KB
+================================================================================
+
+# Design notes
+
+How the two preference games work, and why they are built the way they are.
+
+## Data model
+
+Two append-only tables record raw events, never aggregates:
+
+- `SwipeVotes` — one row per swipe: country code, liked (yes/no), timestamp.
+- `MatchVotes` — one row per head-to-head pick: winner code, loser code, timestamp.
+
+Leaderboards are **derived** from these events, so nothing can drift out of sync, exports are a faithful copy of history, and imports rebuild the standings exactly. Both tables are added to existing databases at startup without a migration (`AppDbInitializer` runs `CREATE TABLE IF NOT EXISTS` on SQLite only), so upgrades keep prior quiz progress.
+
+## Swipe ranking (recency-weighted)
+
+Each country's score is the sum of its swipes, where a like is `+1`, a dislike is `-1`, and each swipe is weighted by age with a seven-day half-life:
+
+```
+weight(age) = 2 ^ (-age_in_days / 7)
+score       = Σ weight * (liked ? +1 : -1)
+```
+
+A like today counts ~1.0; the same like a week ago counts ~0.5; two weeks ago ~0.25. So liking Mali today and disliking it five days later tilts its score negative, and the standings keep moving as your taste changes. Raw like/dislike counts are kept for display. Pure function: `SwipeRankingService.Rank`.
+
+## Match ranking (Elo)
+
+Head-to-head picks feed a standard Elo system (start 1500, K = 32), replayed in chronological order:
+
+```
+expectedWin = 1 / (1 + 10 ^ ((loserRating - winnerRating) / 400))
+winner += K * (1 - expectedWin)
+loser  -= K * (1 - expectedWin)
+```
+
+Elo is self-correcting: a country you keep picking rises, one you keep rejecting falls, and recent results move the current rating most. Pure functions: `EloRatingService.Rate` / `Apply`.
+
+## "Method to the madness" — what gets shown next
+
+Questions are not uniform random:
+
+- **Swipe** shows the countries you have seen least recently (and never-seen first), with randomness inside that pool, so coverage is broad and nothing repeats back-to-back. `CountrySelector.NextSwipe`.
+- **Match** picks the least-rated country first, then an opponent close to it in current Elo, so matchups stay meaningful instead of lopsided. `CountrySelector.NextMatch`.
+
+All four services are in `MyDesktopApplication.Core` with no UI or IO dependencies, and are unit-tested with seeded randomness.
+
+## Releases
+
+Each platform (six desktop RIDs plus Android) builds and uploads to the GitHub release on its own. A release is created once per run after tests pass; platforms attach their assets independently. If a runner is unavailable — GitHub's macOS capacity, for example — the other platforms still ship a full (never pre-) release rather than blocking on it.
 
 
 ================================================================================
@@ -1090,7 +1192,7 @@ public class AndroidApp : AvaloniaAndroidApplication<App>
 
 ================================================================================
 FILE: src/MyDesktopApplication.Android/AndroidFeedbackService.cs
-SIZE: 2.52 KB
+SIZE: 2.60 KB
 ================================================================================
 
 using Android.Content;
@@ -1138,7 +1240,9 @@ public sealed class AndroidFeedbackService : IFeedbackService
         Vibrate(cue switch
         {
             FeedbackCue.Incorrect => 40,
+            FeedbackCue.Dislike => 35,
             FeedbackCue.Correct => 25,
+            FeedbackCue.Like => 20,
             _ => 15
         });
     }
@@ -1209,7 +1313,7 @@ SIZE: .30 KB
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MyDesktopApplication.Android.App"
-             RequestedThemeVariant="Default">
+             RequestedThemeVariant="Dark">
     <Application.Styles>
         <Fluent2Theme />
     </Application.Styles>
@@ -1218,7 +1322,7 @@ SIZE: .30 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Android/App.axaml.cs
-SIZE: 1.98 KB
+SIZE: 1.96 KB
 ================================================================================
 
 using Avalonia.Controls;
@@ -1263,7 +1367,7 @@ public partial class App : Avalonia.Application
         using (var scope = serviceProvider.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            dbContext.Database.EnsureCreated();
+            AppDbInitializer.Initialize(dbContext);
         }
 
         if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
@@ -1276,9 +1380,9 @@ public partial class App : Avalonia.Application
 
     private static Control CreateMainView()
     {
-        var viewModel = Services!.GetRequiredService<CountryQuizViewModel>();
-        var view = new MainView { DataContext = viewModel };
-        _ = viewModel.InitializeAsync();
+        var shell = Services!.GetRequiredService<ShellViewModel>();
+        var view = new MainView { DataContext = shell };
+        _ = shell.InitializeAsync();
         return view;
     }
 }
@@ -1414,256 +1518,23 @@ SIZE: .33 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Android/Views/MainView.axaml
-SIZE: 12.74 KB
+SIZE: .28 KB
 ================================================================================
 
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
-             xmlns:conv="using:MyDesktopApplication.Shared.Converters"
-             x:Class="MyDesktopApplication.Android.Views.MainView"
-             x:DataType="vm:CountryQuizViewModel">
-
-    <UserControl.Resources>
-        <conv:QuestionTypeLabelConverter x:Key="QuestionTypeLabelConverter"/>
-        <conv:AnswerStateToBackgroundConverter x:Key="AnswerStateBgConverter"/>
-        <conv:AnswerStateToBorderConverter x:Key="AnswerStateBorderConverter"/>
-    </UserControl.Resources>
-
-    <UserControl.Styles>
-        <Style Selector="Button">
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.96)"/>
-        </Style>
-    </UserControl.Styles>
-
-    <Panel Background="#0f172a">
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12,8">
-
-                <Border Grid.Row="0" Background="#1e293b" CornerRadius="10" Padding="12" Margin="0,0,0,8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Country Quiz"
-                                       FontSize="18" FontWeight="Bold" Foreground="White"/>
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Text="{Binding ScoreText}" FontSize="12" Foreground="#94a3b8"/>
-                                <TextBlock Text="{Binding StreakText}" FontSize="12" Foreground="#94a3b8"/>
-                                <TextBlock Text="{Binding BestStreakText}" FontSize="12" Foreground="#94a3b8"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding QuestionTypes}"
-                                  SelectedItem="{Binding SelectedQuestionType}"
-                                  Background="#334155" Foreground="White"
-                                  MinWidth="140" FontSize="12"
-                                  VerticalAlignment="Center">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource QuestionTypeLabelConverter}}"
-                                               Foreground="White" FontSize="12"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-                </Border>
-
-                <TextBlock Grid.Row="1"
-                           Text="{Binding QuestionText}"
-                           FontSize="15" FontWeight="SemiBold"
-                           Foreground="#e2e8f0"
-                           TextWrapping="Wrap" TextAlignment="Center"
-                           Margin="0,0,0,8"/>
-
-                <StackPanel Grid.Row="2" Spacing="8">
-
-                    <Button Command="{Binding SelectCountryCommand}"
-                            CommandParameter="1"
-                            IsEnabled="{Binding !HasAnswered}"
-                            HorizontalAlignment="Stretch"
-                            MinHeight="80"
-                            CornerRadius="10" Padding="0" BorderThickness="2"
-                            Cursor="Hand">
-                        <Button.Background>
-                            <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                                <Binding Path="IsCountry1Correct"/>
-                                <Binding Path="IsCountry1Wrong"/>
-                            </MultiBinding>
-                        </Button.Background>
-                        <Button.BorderBrush>
-                            <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                                <Binding Path="IsCountry1Correct"/>
-                                <Binding Path="IsCountry1Wrong"/>
-                            </MultiBinding>
-                        </Button.BorderBrush>
-                        <Button.Styles>
-                            <Style Selector="Button:disabled">
-                                <Setter Property="Opacity" Value="1"/>
-                            </Style>
-                        </Button.Styles>
-                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
-                            <TextBlock Text="{Binding Country1.Flag}"
-                                       FontSize="36" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding Country1.Name}"
-                                       FontSize="16" FontWeight="SemiBold" Foreground="White"
-                                       VerticalAlignment="Center" Margin="12,0"
-                                       TextWrapping="Wrap"/>
-                            <TextBlock Grid.Column="2"
-                                       Text="{Binding Country1Value}"
-                                       FontSize="12" Foreground="#22c55e" FontWeight="Bold"
-                                       VerticalAlignment="Center"
-                                       IsVisible="{Binding HasAnswered}"/>
-                        </Grid>
-                    </Button>
-
-                    <TextBlock Text="VS" FontSize="14" FontWeight="Bold"
-                               Foreground="#475569" TextAlignment="Center"/>
-
-                    <Button Command="{Binding SelectCountryCommand}"
-                            CommandParameter="2"
-                            IsEnabled="{Binding !HasAnswered}"
-                            HorizontalAlignment="Stretch"
-                            MinHeight="80"
-                            CornerRadius="10" Padding="0" BorderThickness="2"
-                            Cursor="Hand">
-                        <Button.Background>
-                            <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                                <Binding Path="IsCountry2Correct"/>
-                                <Binding Path="IsCountry2Wrong"/>
-                            </MultiBinding>
-                        </Button.Background>
-                        <Button.BorderBrush>
-                            <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                                <Binding Path="IsCountry2Correct"/>
-                                <Binding Path="IsCountry2Wrong"/>
-                            </MultiBinding>
-                        </Button.BorderBrush>
-                        <Button.Styles>
-                            <Style Selector="Button:disabled">
-                                <Setter Property="Opacity" Value="1"/>
-                            </Style>
-                        </Button.Styles>
-                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
-                            <TextBlock Text="{Binding Country2.Flag}"
-                                       FontSize="36" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding Country2.Name}"
-                                       FontSize="16" FontWeight="SemiBold" Foreground="White"
-                                       VerticalAlignment="Center" Margin="12,0"
-                                       TextWrapping="Wrap"/>
-                            <TextBlock Grid.Column="2"
-                                       Text="{Binding Country2Value}"
-                                       FontSize="12" Foreground="#22c55e" FontWeight="Bold"
-                                       VerticalAlignment="Center"
-                                       IsVisible="{Binding HasAnswered}"/>
-                        </Grid>
-                    </Button>
-
-                    <Border Background="#1e293b" CornerRadius="8" Padding="12"
-                            IsVisible="{Binding HasAnswered}">
-                        <TextBlock Text="{Binding ResultMessage}"
-                                   FontSize="16" FontWeight="SemiBold"
-                                   Foreground="#e2e8f0"
-                                   TextAlignment="Center" TextWrapping="Wrap"/>
-                    </Border>
-
-                    <TextBlock Text="{Binding CountryDetailsText}"
-                            FontSize="12" Foreground="#94a3b8"
-                            TextWrapping="Wrap"
-                            IsVisible="{Binding HasAnswered}"
-                            Margin="0,8,0,0"/>
-
-                    <Button Content="Next Round"
-                            Command="{Binding NextRoundCommand}"
-                            IsVisible="{Binding HasAnswered}"
-                            HorizontalAlignment="Stretch"
-                            MinHeight="56"
-                            FontSize="16" FontWeight="SemiBold"
-                            Background="#3b82f6" Foreground="White"
-                            HorizontalContentAlignment="Center"
-                            CornerRadius="8"/>
-                </StackPanel>
-
-                <StackPanel Grid.Row="3" Orientation="Horizontal"
-                            HorizontalAlignment="Center" Margin="0,8,0,8" Spacing="12">
-                    <Button Command="{Binding ToggleSoundCommand}"
-                            MinWidth="120" MinHeight="40"
-                            Background="#334155" Foreground="White"
-                            HorizontalContentAlignment="Center"
-                            CornerRadius="6" FontSize="13">
-                        <Panel>
-                            <TextBlock Text="🔊 Sound" IsVisible="{Binding SoundEnabled}"/>
-                            <TextBlock Text="🔇 Muted" IsVisible="{Binding !SoundEnabled}"/>
-                        </Panel>
-                    </Button>
-                    <Button Content="Reset Game"
-                            Command="{Binding RequestResetGameCommand}"
-                            MinWidth="120" MinHeight="40"
-                            Background="#475569" Foreground="White"
-                            HorizontalContentAlignment="Center"
-                            CornerRadius="6" FontSize="13"/>
-                </StackPanel>
-            </Grid>
-        </ScrollViewer>
-
-        <Border IsVisible="{Binding IsResetConfirmationVisible}"
-                Background="#CC000000"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch">
-            <Border Background="#1e293b"
-                    CornerRadius="16" Padding="24"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    MinWidth="280" MaxWidth="360"
-                    BorderBrush="#334155" BorderThickness="1"
-                    Margin="24">
-                <StackPanel Spacing="16">
-                    <TextBlock Text="Reset Game?"
-                               FontSize="20" FontWeight="Bold"
-                               Foreground="White" TextAlignment="Center"/>
-                    <TextBlock Text="This will reset your score, streak, and all statistics. This cannot be undone."
-                               FontSize="13" Foreground="#94a3b8"
-                               TextWrapping="Wrap" TextAlignment="Center"/>
-                    <Grid ColumnDefinitions="*,12,*">
-                        <Button Grid.Column="0"
-                                Content="Cancel"
-                                Command="{Binding CancelResetGameCommand}"
-                                HorizontalAlignment="Stretch" MinHeight="44"
-                                Background="#475569" Foreground="White"
-                                HorizontalContentAlignment="Center"
-                                CornerRadius="8"/>
-                        <Button Grid.Column="2"
-                                Content="Yes, Reset"
-                                Command="{Binding ConfirmResetGameCommand}"
-                                HorizontalAlignment="Stretch" MinHeight="44"
-                                Background="#dc2626" Foreground="White"
-                                HorizontalContentAlignment="Center"
-                                CornerRadius="8"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Border>
-    </Panel>
+             xmlns:views="using:MyDesktopApplication.Shared.Views"
+             x:Class="MyDesktopApplication.Android.Views.MainView">
+    <views:ShellView/>
 </UserControl>
 
 
 ================================================================================
 FILE: src/MyDesktopApplication.Android/Views/MainView.axaml.cs
-SIZE: .48 KB
+SIZE: .18 KB
 ================================================================================
 
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using MyDesktopApplication.Shared.ViewModels;
 
 namespace MyDesktopApplication.Android.Views;
 
@@ -1672,11 +1543,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
-        AddHandler(Avalonia.Controls.Button.ClickEvent, OnButtonClick, RoutingStrategies.Bubble);
     }
-
-    private void OnButtonClick(object? sender, RoutedEventArgs e)
-        => (DataContext as CountryQuizViewModel)?.OnButtonPressed();
 }
 
 
@@ -1845,6 +1712,22 @@ public class GameState : EntityBase
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Core/Entities/MatchVote.cs
+SIZE: .30 KB
+================================================================================
+
+namespace MyDesktopApplication.Core.Entities;
+
+public class MatchVote : EntityBase
+{
+    public string UserId { get; set; } = "default";
+    public string WinnerCode { get; set; } = string.Empty;
+    public string LoserCode { get; set; } = string.Empty;
+    public DateTime VotedAt { get; set; } = DateTime.UtcNow;
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Core/Entities/QuestionType.cs
 SIZE: 3.70 KB
 ================================================================================
@@ -1958,8 +1841,40 @@ public static class QuestionTypeExtensions
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Core/Entities/SwipeVote.cs
+SIZE: .28 KB
+================================================================================
+
+namespace MyDesktopApplication.Core.Entities;
+
+public class SwipeVote : EntityBase
+{
+    public string UserId { get; set; } = "default";
+    public string CountryCode { get; set; } = string.Empty;
+    public bool Liked { get; set; }
+    public DateTime VotedAt { get; set; } = DateTime.UtcNow;
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Core/Interfaces/IDataExchangeService.cs
+SIZE: .34 KB
+================================================================================
+
+namespace MyDesktopApplication.Core.Interfaces;
+
+public readonly record struct DataImportResult(int SwipeVotes, int MatchVotes);
+
+public interface IDataExchangeService
+{
+    Task<string> ExportAsync(string userId, CancellationToken ct = default);
+    Task<DataImportResult> ImportAsync(string userId, string json, CancellationToken ct = default);
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Core/Interfaces/IFeedbackService.cs
-SIZE: .17 KB
+SIZE: .20 KB
 ================================================================================
 
 namespace MyDesktopApplication.Core.Interfaces;
@@ -1968,7 +1883,9 @@ public enum FeedbackCue
 {
     Tap,
     Correct,
-    Incorrect
+    Incorrect,
+    Like,
+    Dislike
 }
 
 public interface IFeedbackService
@@ -1995,7 +1912,7 @@ public interface IGameStateRepository : IRepository<GameState>
 
 ================================================================================
 FILE: src/MyDesktopApplication.Core/Interfaces/IGameTelemetry.cs
-SIZE: .27 KB
+SIZE: .33 KB
 ================================================================================
 
 using MyDesktopApplication.Core.Entities;
@@ -2007,6 +1924,25 @@ public interface IGameTelemetry
     void RecordQuestionGenerated(QuestionType questionType);
     void RecordAnswer(bool isCorrect, QuestionType questionType);
     void RecordGameReset();
+    void RecordSwipe(bool liked);
+    void RecordMatch();
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Core/Interfaces/IMatchVoteRepository.cs
+SIZE: .39 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Core.Interfaces;
+
+public interface IMatchVoteRepository : IRepository<MatchVote>
+{
+    Task<IReadOnlyList<MatchVote>> GetForUserAsync(string userId, CancellationToken ct = default);
+    Task AddVoteAsync(MatchVote vote, CancellationToken ct = default);
+    Task<int> ClearAsync(string userId, CancellationToken ct = default);
 }
 
 
@@ -2036,11 +1972,181 @@ public interface IRepository<T> where T : EntityBase
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Core/Interfaces/ISwipeVoteRepository.cs
+SIZE: .39 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Core.Interfaces;
+
+public interface ISwipeVoteRepository : IRepository<SwipeVote>
+{
+    Task<IReadOnlyList<SwipeVote>> GetForUserAsync(string userId, CancellationToken ct = default);
+    Task AddVoteAsync(SwipeVote vote, CancellationToken ct = default);
+    Task<int> ClearAsync(string userId, CancellationToken ct = default);
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Core/MyDesktopApplication.Core.csproj
 SIZE: .03 KB
 ================================================================================
 
 <Project Sdk="Microsoft.NET.Sdk" />
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Core/Ranking/CountrySelector.cs
+SIZE: 2.13 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Core.Ranking;
+
+public static class CountrySelector
+{
+    public static Country NextSwipe(
+        IReadOnlyList<Country> countries,
+        IReadOnlyDictionary<string, DateTime> lastSeen,
+        Random random,
+        string? exclude = null,
+        int poolSize = 12)
+    {
+        ArgumentNullException.ThrowIfNull(countries);
+        if (countries.Count == 0)
+            throw new ArgumentException("No countries available.", nameof(countries));
+
+        var candidates = countries.Where(c => c.Code != exclude).ToList();
+        if (candidates.Count == 0)
+            candidates = [.. countries];
+
+        var pool = candidates
+            .OrderBy(c => lastSeen.ContainsKey(c.Code))
+            .ThenBy(c => lastSeen.TryGetValue(c.Code, out var t) ? t : DateTime.MinValue)
+            .ThenBy(_ => random.Next())
+            .Take(Math.Clamp(poolSize, 1, candidates.Count))
+            .ToList();
+
+        return pool[random.Next(pool.Count)];
+    }
+
+    public static (Country Left, Country Right) NextMatch(
+        IReadOnlyList<Country> countries,
+        IReadOnlyDictionary<string, int> matchCounts,
+        IReadOnlyDictionary<string, double> ratings,
+        Random random,
+        int opponentPool = 8)
+    {
+        ArgumentNullException.ThrowIfNull(countries);
+        if (countries.Count < 2)
+            throw new ArgumentException("Need at least two countries.", nameof(countries));
+
+        var left = countries
+            .OrderBy(c => matchCounts.GetValueOrDefault(c.Code))
+            .ThenBy(_ => random.Next())
+            .First();
+
+        var leftRating = ratings.TryGetValue(left.Code, out var lr) ? lr : EloRatingService.DefaultRating;
+
+        var opponents = countries
+            .Where(c => c.Code != left.Code)
+            .OrderBy(c => Math.Abs((ratings.TryGetValue(c.Code, out var r) ? r : EloRatingService.DefaultRating) - leftRating))
+            .ThenBy(_ => random.Next())
+            .Take(Math.Clamp(opponentPool, 1, countries.Count - 1))
+            .ToList();
+
+        var right = opponents[random.Next(opponents.Count)];
+        return (left, right);
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Core/Ranking/EloRatingService.cs
+SIZE: 1.00 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Core.Ranking;
+
+public static class EloRatingService
+{
+    public const double DefaultRating = 1500.0;
+    public const double KFactor = 32.0;
+    public const double Scale = 400.0;
+
+    public static IReadOnlyDictionary<string, double> Rate(IEnumerable<MatchVote> votes)
+    {
+        var ratings = new Dictionary<string, double>();
+
+        foreach (var vote in votes.OrderBy(v => v.VotedAt))
+            Apply(ratings, vote.WinnerCode, vote.LoserCode);
+
+        return ratings;
+    }
+
+    public static void Apply(IDictionary<string, double> ratings, string winner, string loser)
+    {
+        var rw = ratings.TryGetValue(winner, out var w) ? w : DefaultRating;
+        var rl = ratings.TryGetValue(loser, out var l) ? l : DefaultRating;
+
+        var expectedWin = 1.0 / (1.0 + Math.Pow(10.0, (rl - rw) / Scale));
+
+        ratings[winner] = rw + KFactor * (1.0 - expectedWin);
+        ratings[loser] = rl + KFactor * (0.0 - (1.0 - expectedWin));
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Core/Ranking/SwipeRankingService.cs
+SIZE: 1.48 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Core.Ranking;
+
+public readonly record struct SwipeRanking(string CountryCode, double Score, int Likes, int Dislikes);
+
+public static class SwipeRankingService
+{
+    public const double HalfLifeDays = 7.0;
+
+    public static IReadOnlyList<SwipeRanking> Rank(IEnumerable<SwipeVote> votes, DateTime now)
+    {
+        var scores = new Dictionary<string, double>();
+        var likes = new Dictionary<string, int>();
+        var dislikes = new Dictionary<string, int>();
+
+        foreach (var vote in votes)
+        {
+            var ageDays = Math.Max(0.0, (now - vote.VotedAt).TotalDays);
+            var weight = Math.Pow(2.0, -ageDays / HalfLifeDays);
+            var signed = vote.Liked ? weight : -weight;
+
+            scores[vote.CountryCode] = scores.GetValueOrDefault(vote.CountryCode) + signed;
+            if (vote.Liked)
+                likes[vote.CountryCode] = likes.GetValueOrDefault(vote.CountryCode) + 1;
+            else
+                dislikes[vote.CountryCode] = dislikes.GetValueOrDefault(vote.CountryCode) + 1;
+        }
+
+        return scores
+            .Select(kv => new SwipeRanking(
+                kv.Key,
+                kv.Value,
+                likes.GetValueOrDefault(kv.Key),
+                dislikes.GetValueOrDefault(kv.Key)))
+            .OrderByDescending(r => r.Score)
+            .ThenByDescending(r => r.Likes)
+            .ThenBy(r => r.CountryCode, StringComparer.Ordinal)
+            .ToList();
+    }
+}
 
 
 ================================================================================
@@ -2051,7 +2157,7 @@ SIZE: .30 KB
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MyDesktopApplication.Desktop.App"
-             RequestedThemeVariant="Default">
+             RequestedThemeVariant="Dark">
     <Application.Styles>
         <Fluent2Theme />
     </Application.Styles>
@@ -2099,8 +2205,8 @@ public partial class App : Avalonia.Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var vm = _services.GetRequiredService<CountryQuizViewModel>();
-            desktop.MainWindow = new MainWindow { DataContext = vm };
+            var shell = _services.GetRequiredService<ShellViewModel>();
+            desktop.MainWindow = new MainWindow { DataContext = shell };
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -2248,308 +2354,27 @@ sealed class Program
 
 ================================================================================
 FILE: src/MyDesktopApplication.Desktop/Views/MainWindow.axaml
-SIZE: 14.75 KB
+SIZE: .38 KB
 ================================================================================
 
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
-        xmlns:conv="using:MyDesktopApplication.Shared.Converters"
+        xmlns:views="using:MyDesktopApplication.Shared.Views"
         x:Class="MyDesktopApplication.Desktop.Views.MainWindow"
-        x:DataType="vm:CountryQuizViewModel"
         Title="Country Quiz"
-        Width="600" Height="700"
-        MinWidth="360" MinHeight="500"
+        Width="460" Height="820"
+        MinWidth="360" MinHeight="560"
         Background="#0f172a">
-
-    <Window.Resources>
-        <conv:QuestionTypeLabelConverter x:Key="QuestionTypeLabelConverter"/>
-        <conv:AnswerStateToBackgroundConverter x:Key="AnswerStateBgConverter"/>
-        <conv:AnswerStateToBorderConverter x:Key="AnswerStateBorderConverter"/>
-    </Window.Resources>
-
-    <Window.Styles>
-        <Style Selector="Button">
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.96)"/>
-        </Style>
-
-        <Style Selector="TextBlock.header-title">
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <Style Selector="TextBlock.stat-text">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#94a3b8"/>
-        </Style>
-        <Style Selector="TextBlock.question-text">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#e2e8f0"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="TextBlock.flag-text">
-            <Setter Property="FontSize" Value="48"/>
-        </Style>
-        <Style Selector="TextBlock.country-name">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="TextBlock.value-text">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#22c55e"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-        </Style>
-    </Window.Styles>
-
-    <Panel>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
-
-                <Border Grid.Row="0" Background="#1e293b" CornerRadius="12" Padding="16" Margin="0,0,0,12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="4">
-                            <TextBlock Classes="header-title" Text="Country Quiz"/>
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock Classes="stat-text" Text="{Binding ScoreText}"/>
-                                <TextBlock Classes="stat-text" Text="{Binding StreakText}"/>
-                                <TextBlock Classes="stat-text" Text="{Binding BestStreakText}"/>
-                            </StackPanel>
-                            <TextBlock Classes="stat-text" Text="{Binding AccuracyText}"/>
-                        </StackPanel>
-
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding QuestionTypes}"
-                                  SelectedItem="{Binding SelectedQuestionType}"
-                                  Background="#334155"
-                                  Foreground="White"
-                                  MinWidth="160"
-                                  VerticalAlignment="Center">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource QuestionTypeLabelConverter}}"
-                                               Foreground="White"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-                </Border>
-
-                <Border Grid.Row="1" Margin="0,0,0,12">
-                    <TextBlock Classes="question-text" Text="{Binding QuestionText}"/>
-                </Border>
-
-                <StackPanel Grid.Row="2" Spacing="12">
-
-                    <Grid ColumnDefinitions="*,Auto,*">
-
-                        <Button Grid.Column="0"
-                                Command="{Binding SelectCountryCommand}"
-                                CommandParameter="1"
-                                IsEnabled="{Binding !HasAnswered}"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                MinHeight="180"
-                                CornerRadius="12"
-                                Padding="0"
-                                BorderThickness="2"
-                                Cursor="Hand">
-                            <Button.Background>
-                                <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                                    <Binding Path="IsCountry1Correct"/>
-                                    <Binding Path="IsCountry1Wrong"/>
-                                </MultiBinding>
-                            </Button.Background>
-                            <Button.BorderBrush>
-                                <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                                    <Binding Path="IsCountry1Correct"/>
-                                    <Binding Path="IsCountry1Wrong"/>
-                                </MultiBinding>
-                            </Button.BorderBrush>
-                            <Button.Styles>
-                                <Style Selector="Button:disabled">
-                                    <Setter Property="Opacity" Value="1"/>
-                                </Style>
-                            </Button.Styles>
-                            <StackPanel HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Spacing="8" Margin="12">
-                                <TextBlock Classes="flag-text"
-                                           Text="{Binding Country1.Flag}"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Classes="country-name"
-                                           Text="{Binding Country1.Name}"
-                                           MaxWidth="140"/>
-                                <TextBlock Classes="value-text"
-                                           Text="{Binding Country1Value}"
-                                           IsVisible="{Binding HasAnswered}"/>
-                            </StackPanel>
-                        </Button>
-
-                        <TextBlock Grid.Column="1"
-                                   Text="VS"
-                                   FontSize="16" FontWeight="Bold"
-                                   Foreground="#475569"
-                                   VerticalAlignment="Center"
-                                   Margin="12,0"/>
-
-                        <Button Grid.Column="2"
-                                Command="{Binding SelectCountryCommand}"
-                                CommandParameter="2"
-                                IsEnabled="{Binding !HasAnswered}"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                MinHeight="180"
-                                CornerRadius="12"
-                                Padding="0"
-                                BorderThickness="2"
-                                Cursor="Hand">
-                            <Button.Background>
-                                <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                                    <Binding Path="IsCountry2Correct"/>
-                                    <Binding Path="IsCountry2Wrong"/>
-                                </MultiBinding>
-                            </Button.Background>
-                            <Button.BorderBrush>
-                                <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                                    <Binding Path="IsCountry2Correct"/>
-                                    <Binding Path="IsCountry2Wrong"/>
-                                </MultiBinding>
-                            </Button.BorderBrush>
-                            <Button.Styles>
-                                <Style Selector="Button:disabled">
-                                    <Setter Property="Opacity" Value="1"/>
-                                </Style>
-                            </Button.Styles>
-                            <StackPanel HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Spacing="8" Margin="12">
-                                <TextBlock Classes="flag-text"
-                                           Text="{Binding Country2.Flag}"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Classes="country-name"
-                                           Text="{Binding Country2.Name}"
-                                           MaxWidth="140"/>
-                                <TextBlock Classes="value-text"
-                                           Text="{Binding Country2Value}"
-                                           IsVisible="{Binding HasAnswered}"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-
-                    <Border Background="#1e293b" CornerRadius="8" Padding="16"
-                            IsVisible="{Binding HasAnswered}">
-                        <TextBlock Text="{Binding ResultMessage}"
-                                   FontSize="18" FontWeight="SemiBold"
-                                   TextAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="#e2e8f0"/>
-                    </Border>
-
-                    <TextBlock Text="{Binding CountryDetailsText}"
-                            FontSize="12" Foreground="#94a3b8"
-                            TextWrapping="Wrap"
-                            IsVisible="{Binding HasAnswered}"
-                            Margin="0,8,0,0"/>
-
-                    <Button Content="Next Round"
-                            Command="{Binding NextRoundCommand}"
-                            IsVisible="{Binding HasAnswered}"
-                            HorizontalAlignment="Center"
-                            MinWidth="200" MinHeight="48"
-                            FontSize="16" FontWeight="SemiBold"
-                            Background="#3b82f6" Foreground="White"
-                            CornerRadius="8" Cursor="Hand"/>
-                </StackPanel>
-
-                <StackPanel Grid.Row="3" Orientation="Horizontal"
-                            HorizontalAlignment="Center" Margin="0,12,0,0" Spacing="16">
-                    <Button Command="{Binding ToggleSoundCommand}"
-                            MinWidth="120"
-                            Background="#334155" Foreground="White"
-                            HorizontalContentAlignment="Center"
-                            CornerRadius="6">
-                        <Panel>
-                            <TextBlock Text="🔊 Sound" IsVisible="{Binding SoundEnabled}"/>
-                            <TextBlock Text="🔇 Muted" IsVisible="{Binding !SoundEnabled}"/>
-                        </Panel>
-                    </Button>
-                    <Button Content="Reset Game"
-                            Command="{Binding RequestResetGameCommand}"
-                            MinWidth="120"
-                            Background="#475569" Foreground="White"
-                            HorizontalContentAlignment="Center"
-                            CornerRadius="6"/>
-                </StackPanel>
-            </Grid>
-        </ScrollViewer>
-
-        <Border IsVisible="{Binding IsResetConfirmationVisible}"
-                Background="#CC000000"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch">
-            <Border Background="#1e293b"
-                    CornerRadius="16"
-                    Padding="32"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    MinWidth="300"
-                    MaxWidth="400"
-                    BorderBrush="#334155"
-                    BorderThickness="1">
-                <StackPanel Spacing="20">
-                    <TextBlock Text="Reset Game?"
-                               FontSize="22" FontWeight="Bold"
-                               Foreground="White"
-                               TextAlignment="Center"/>
-                    <TextBlock Text="This will reset your score, streak, and all statistics. This cannot be undone."
-                               FontSize="14" Foreground="#94a3b8"
-                               TextWrapping="Wrap" TextAlignment="Center"/>
-                    <Grid ColumnDefinitions="*,16,*">
-                        <Button Grid.Column="0"
-                                Content="Cancel"
-                                Command="{Binding CancelResetGameCommand}"
-                                HorizontalAlignment="Stretch"
-                                MinHeight="44"
-                                Background="#475569" Foreground="White"
-                                HorizontalContentAlignment="Center"
-                                CornerRadius="8"/>
-                        <Button Grid.Column="2"
-                                Content="Yes, Reset"
-                                Command="{Binding ConfirmResetGameCommand}"
-                                HorizontalAlignment="Stretch"
-                                MinHeight="44"
-                                Background="#dc2626" Foreground="White"
-                                HorizontalContentAlignment="Center"
-                                CornerRadius="8"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Border>
-    </Panel>
+    <views:ShellView/>
 </Window>
 
 
 ================================================================================
 FILE: src/MyDesktopApplication.Desktop/Views/MainWindow.axaml.cs
-SIZE: .64 KB
+SIZE: .39 KB
 ================================================================================
 
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using MyDesktopApplication.Shared.ViewModels;
 
 namespace MyDesktopApplication.Desktop.Views;
@@ -2560,19 +2385,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        AddHandler(Button.ClickEvent, OnButtonClick, RoutingStrategies.Bubble);
-
         Loaded += async (_, _) =>
         {
-            if (DataContext is CountryQuizViewModel vm)
+            if (DataContext is ShellViewModel vm)
             {
                 await vm.InitializeAsync();
             }
         };
     }
-
-    private void OnButtonClick(object? sender, RoutedEventArgs e)
-        => (DataContext as CountryQuizViewModel)?.OnButtonPressed();
 }
 
 
@@ -2622,7 +2442,7 @@ SIZE: .17 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Infrastructure/Data/AppDbContext.cs
-SIZE: 1.15 KB
+SIZE: 1.78 KB
 ================================================================================
 
 using Microsoft.EntityFrameworkCore;
@@ -2630,16 +2450,12 @@ using MyDesktopApplication.Core.Entities;
 
 namespace MyDesktopApplication.Infrastructure.Data;
 
-/// <summary>
-/// Application database context
-/// </summary>
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
 
-    // For EF migrations design-time support
     public AppDbContext() : base(new DbContextOptionsBuilder<AppDbContext>()
         .UseSqlite("Data Source=app.db")
         .Options)
@@ -2647,23 +2463,98 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<GameState> GameStates => Set<GameState>();
+    public DbSet<SwipeVote> SwipeVotes => Set<SwipeVote>();
+    public DbSet<MatchVote> MatchVotes => Set<MatchVote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        // GameState configuration
         modelBuilder.Entity<GameState>(entity =>
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.UserId).IsRequired().HasMaxLength(100);
             entity.HasIndex(e => e.UserId).IsUnique();
-
-            // Store the enum as string for readability
             entity.Property(e => e.SelectedQuestionType)
                 .HasConversion<string?>()
                 .HasMaxLength(50);
         });
+
+        modelBuilder.Entity<SwipeVote>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.CountryCode).IsRequired().HasMaxLength(8);
+            entity.HasIndex(e => new { e.UserId, e.VotedAt });
+        });
+
+        modelBuilder.Entity<MatchVote>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.WinnerCode).IsRequired().HasMaxLength(8);
+            entity.Property(e => e.LoserCode).IsRequired().HasMaxLength(8);
+            entity.HasIndex(e => new { e.UserId, e.VotedAt });
+        });
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Infrastructure/Data/AppDbInitializer.cs
+SIZE: 1.75 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+
+namespace MyDesktopApplication.Infrastructure.Data;
+
+public static class AppDbInitializer
+{
+    private static readonly string[] PatchStatements =
+    [
+        """
+        CREATE TABLE IF NOT EXISTS "SwipeVotes" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_SwipeVotes" PRIMARY KEY,
+            "CreatedAt" TEXT NOT NULL,
+            "UpdatedAt" TEXT NOT NULL,
+            "UserId" TEXT NOT NULL,
+            "CountryCode" TEXT NOT NULL,
+            "Liked" INTEGER NOT NULL,
+            "VotedAt" TEXT NOT NULL
+        )
+        """,
+        """CREATE INDEX IF NOT EXISTS "IX_SwipeVotes_UserId_VotedAt" ON "SwipeVotes" ("UserId", "VotedAt")""",
+        """
+        CREATE TABLE IF NOT EXISTS "MatchVotes" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_MatchVotes" PRIMARY KEY,
+            "CreatedAt" TEXT NOT NULL,
+            "UpdatedAt" TEXT NOT NULL,
+            "UserId" TEXT NOT NULL,
+            "WinnerCode" TEXT NOT NULL,
+            "LoserCode" TEXT NOT NULL,
+            "VotedAt" TEXT NOT NULL
+        )
+        """,
+        """CREATE INDEX IF NOT EXISTS "IX_MatchVotes_UserId_VotedAt" ON "MatchVotes" ("UserId", "VotedAt")"""
+    ];
+
+    public static async Task InitializeAsync(AppDbContext context, CancellationToken ct = default)
+    {
+        await context.Database.EnsureCreatedAsync(ct);
+        if (!context.Database.IsSqlite())
+            return;
+        foreach (var sql in PatchStatements)
+            await context.Database.ExecuteSqlRawAsync(sql, ct);
+    }
+
+    public static void Initialize(AppDbContext context)
+    {
+        context.Database.EnsureCreated();
+        if (!context.Database.IsSqlite())
+            return;
+        foreach (var sql in PatchStatements)
+            context.Database.ExecuteSqlRaw(sql);
     }
 }
 
@@ -2708,7 +2599,7 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
 
 ================================================================================
 FILE: src/MyDesktopApplication.Infrastructure/DependencyInjection.cs
-SIZE: 1.29 KB
+SIZE: 1.56 KB
 ================================================================================
 
 using Microsoft.EntityFrameworkCore;
@@ -2716,6 +2607,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Infrastructure.Data;
 using MyDesktopApplication.Infrastructure.Repositories;
+using MyDesktopApplication.Infrastructure.Services;
 
 namespace MyDesktopApplication.Infrastructure;
 
@@ -2738,6 +2630,9 @@ public static class DependencyInjection
             options.UseSqlite($"Data Source={path}"));
 
         services.AddScoped<IGameStateRepository, GameStateRepository>();
+        services.AddScoped<ISwipeVoteRepository, SwipeVoteRepository>();
+        services.AddScoped<IMatchVoteRepository, MatchVoteRepository>();
+        services.AddScoped<IDataExchangeService, DataExchangeService>();
 
         return services;
     }
@@ -2746,7 +2641,7 @@ public static class DependencyInjection
     {
         using var scope = services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await context.Database.EnsureCreatedAsync();
+        await AppDbInitializer.InitializeAsync(context);
     }
 }
 
@@ -2798,7 +2693,7 @@ public static class AppTelemetry
 
 ================================================================================
 FILE: src/MyDesktopApplication.Infrastructure/Observability/GameTelemetry.cs
-SIZE: 1.50 KB
+SIZE: 2.16 KB
 ================================================================================
 
 using System.Diagnostics.Metrics;
@@ -2812,6 +2707,8 @@ public sealed class GameTelemetry : IGameTelemetry
     private readonly Counter<long> _questions;
     private readonly Counter<long> _answers;
     private readonly Counter<long> _resets;
+    private readonly Counter<long> _swipes;
+    private readonly Counter<long> _matches;
 
     public GameTelemetry()
     {
@@ -2828,7 +2725,17 @@ public sealed class GameTelemetry : IGameTelemetry
         _resets = AppTelemetry.Meter.CreateCounter<long>(
             "countryquiz.games_reset",
             unit: "{reset}",
-            description: "Number of times the game was reset.");
+            description: "Number of times data was reset.");
+
+        _swipes = AppTelemetry.Meter.CreateCounter<long>(
+            "countryquiz.swipes_recorded",
+            unit: "{swipe}",
+            description: "Number of swipe votes recorded.");
+
+        _matches = AppTelemetry.Meter.CreateCounter<long>(
+            "countryquiz.matches_recorded",
+            unit: "{match}",
+            description: "Number of head-to-head matchups recorded.");
     }
 
     public void RecordQuestionGenerated(QuestionType questionType)
@@ -2847,6 +2754,16 @@ public sealed class GameTelemetry : IGameTelemetry
     public void RecordGameReset()
     {
         _resets.Add(1);
+    }
+
+    public void RecordSwipe(bool liked)
+    {
+        _swipes.Add(1, new KeyValuePair<string, object?>("liked", liked));
+    }
+
+    public void RecordMatch()
+    {
+        _matches.Add(1);
     }
 }
 
@@ -2987,6 +2904,42 @@ public class GameStateRepository : Repository<GameState>, IGameStateRepository
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Infrastructure/Repositories/MatchVoteRepository.cs
+SIZE: 1.01 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Infrastructure.Data;
+
+namespace MyDesktopApplication.Infrastructure.Repositories;
+
+public class MatchVoteRepository : Repository<MatchVote>, IMatchVoteRepository
+{
+    public MatchVoteRepository(AppDbContext context) : base(context)
+    {
+    }
+
+    public async Task<IReadOnlyList<MatchVote>> GetForUserAsync(string userId, CancellationToken ct = default)
+        => await DbSet.AsNoTracking()
+            .Where(v => v.UserId == userId)
+            .OrderBy(v => v.VotedAt)
+            .ToListAsync(ct);
+
+    public Task AddVoteAsync(MatchVote vote, CancellationToken ct = default) => AddAsync(vote, ct);
+
+    public async Task<int> ClearAsync(string userId, CancellationToken ct = default)
+    {
+        var rows = await DbSet.Where(v => v.UserId == userId).ToListAsync(ct);
+        DbSet.RemoveRange(rows);
+        await Context.SaveChangesAsync(ct);
+        return rows.Count;
+    }
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Infrastructure/Repositories/Repository.cs
 SIZE: 1.76 KB
 ================================================================================
@@ -3048,8 +3001,181 @@ public class Repository<T> : IRepository<T> where T : EntityBase
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Infrastructure/Repositories/SwipeVoteRepository.cs
+SIZE: 1.01 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Infrastructure.Data;
+
+namespace MyDesktopApplication.Infrastructure.Repositories;
+
+public class SwipeVoteRepository : Repository<SwipeVote>, ISwipeVoteRepository
+{
+    public SwipeVoteRepository(AppDbContext context) : base(context)
+    {
+    }
+
+    public async Task<IReadOnlyList<SwipeVote>> GetForUserAsync(string userId, CancellationToken ct = default)
+        => await DbSet.AsNoTracking()
+            .Where(v => v.UserId == userId)
+            .OrderBy(v => v.VotedAt)
+            .ToListAsync(ct);
+
+    public Task AddVoteAsync(SwipeVote vote, CancellationToken ct = default) => AddAsync(vote, ct);
+
+    public async Task<int> ClearAsync(string userId, CancellationToken ct = default)
+    {
+        var rows = await DbSet.Where(v => v.UserId == userId).ToListAsync(ct);
+        DbSet.RemoveRange(rows);
+        await Context.SaveChangesAsync(ct);
+        return rows.Count;
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Infrastructure/Services/DataExchangeService.cs
+SIZE: 5.23 KB
+================================================================================
+
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Infrastructure.Data;
+
+namespace MyDesktopApplication.Infrastructure.Services;
+
+public sealed class DataExchangeService : IDataExchangeService
+{
+    private const int CurrentVersion = 1;
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    private readonly AppDbContext _context;
+
+    public DataExchangeService(AppDbContext context) => _context = context;
+
+    public async Task<string> ExportAsync(string userId, CancellationToken ct = default)
+    {
+        var gameState = await _context.GameStates.AsNoTracking()
+            .FirstOrDefaultAsync(g => g.UserId == userId, ct);
+        var swipes = await _context.SwipeVotes.AsNoTracking()
+            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ToListAsync(ct);
+        var matches = await _context.MatchVotes.AsNoTracking()
+            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ToListAsync(ct);
+
+        var document = new ExportDocument
+        {
+            Version = CurrentVersion,
+            ExportedAt = DateTime.UtcNow,
+            UserId = userId,
+            GameState = gameState is null ? null : GameStateDto.From(gameState),
+            SwipeVotes = swipes.Select(s => new SwipeVoteDto { CountryCode = s.CountryCode, Liked = s.Liked, VotedAt = s.VotedAt }).ToList(),
+            MatchVotes = matches.Select(m => new MatchVoteDto { WinnerCode = m.WinnerCode, LoserCode = m.LoserCode, VotedAt = m.VotedAt }).ToList()
+        };
+
+        return JsonSerializer.Serialize(document, Options);
+    }
+
+    public async Task<DataImportResult> ImportAsync(string userId, string json, CancellationToken ct = default)
+    {
+        var document = JsonSerializer.Deserialize<ExportDocument>(json, Options)
+            ?? throw new InvalidDataException("The import file is empty or invalid.");
+
+        var existingSwipes = await _context.SwipeVotes.Where(v => v.UserId == userId).ToListAsync(ct);
+        _context.SwipeVotes.RemoveRange(existingSwipes);
+        var existingMatches = await _context.MatchVotes.Where(v => v.UserId == userId).ToListAsync(ct);
+        _context.MatchVotes.RemoveRange(existingMatches);
+
+        var swipeVotes = document.SwipeVotes ?? [];
+        foreach (var s in swipeVotes)
+            _context.SwipeVotes.Add(new SwipeVote { UserId = userId, CountryCode = s.CountryCode, Liked = s.Liked, VotedAt = s.VotedAt });
+
+        var matchVotes = document.MatchVotes ?? [];
+        foreach (var m in matchVotes)
+            _context.MatchVotes.Add(new MatchVote { UserId = userId, WinnerCode = m.WinnerCode, LoserCode = m.LoserCode, VotedAt = m.VotedAt });
+
+        if (document.GameState is { } stateDto)
+        {
+            var gameState = await _context.GameStates.FirstOrDefaultAsync(g => g.UserId == userId, ct);
+            if (gameState is null)
+            {
+                gameState = new GameState { UserId = userId };
+                _context.GameStates.Add(gameState);
+            }
+            stateDto.ApplyTo(gameState);
+        }
+
+        await _context.SaveChangesAsync(ct);
+        return new DataImportResult(swipeVotes.Count, matchVotes.Count);
+    }
+
+    private sealed class ExportDocument
+    {
+        public int Version { get; set; }
+        public DateTime ExportedAt { get; set; }
+        public string UserId { get; set; } = "default";
+        public GameStateDto? GameState { get; set; }
+        public List<SwipeVoteDto>? SwipeVotes { get; set; }
+        public List<MatchVoteDto>? MatchVotes { get; set; }
+    }
+
+    private sealed class GameStateDto
+    {
+        public int CurrentScore { get; set; }
+        public int HighScore { get; set; }
+        public int CurrentStreak { get; set; }
+        public int BestStreak { get; set; }
+        public int TotalCorrect { get; set; }
+        public int TotalAnswered { get; set; }
+        public QuestionType? SelectedQuestionType { get; set; }
+
+        public static GameStateDto From(GameState state) => new()
+        {
+            CurrentScore = state.CurrentScore,
+            HighScore = state.HighScore,
+            CurrentStreak = state.CurrentStreak,
+            BestStreak = state.BestStreak,
+            TotalCorrect = state.TotalCorrect,
+            TotalAnswered = state.TotalAnswered,
+            SelectedQuestionType = state.SelectedQuestionType
+        };
+
+        public void ApplyTo(GameState state)
+        {
+            state.CurrentScore = CurrentScore;
+            state.HighScore = HighScore;
+            state.CurrentStreak = CurrentStreak;
+            state.BestStreak = BestStreak;
+            state.TotalCorrect = TotalCorrect;
+            state.TotalAnswered = TotalAnswered;
+            state.SelectedQuestionType = SelectedQuestionType;
+            state.UpdatedAt = DateTime.UtcNow;
+        }
+    }
+
+    private sealed class SwipeVoteDto
+    {
+        public string CountryCode { get; set; } = string.Empty;
+        public bool Liked { get; set; }
+        public DateTime VotedAt { get; set; }
+    }
+
+    private sealed class MatchVoteDto
+    {
+        public string WinnerCode { get; set; } = string.Empty;
+        public string LoserCode { get; set; } = string.Empty;
+        public DateTime VotedAt { get; set; }
+    }
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Shared/Audio/ToneSynthesizer.cs
-SIZE: 1.89 KB
+SIZE: 2.02 KB
 ================================================================================
 
 using MyDesktopApplication.Core.Interfaces;
@@ -3064,6 +3190,8 @@ public static class ToneSynthesizer
     {
         FeedbackCue.Correct => CreateWav([(660, 70), (990, 110)], 0.45),
         FeedbackCue.Incorrect => CreateWav([(220, 200)], 0.45),
+        FeedbackCue.Like => CreateWav([(720, 55), (1040, 95)], 0.42),
+        FeedbackCue.Dislike => CreateWav([(300, 130)], 0.42),
         _ => CreateWav([(880, 45)], 0.35)
     };
 
@@ -3479,10 +3607,13 @@ public static class MotivationalMessages
 
 ================================================================================
 FILE: src/MyDesktopApplication.Shared/MyDesktopApplication.Shared.csproj
-SIZE: .36 KB
+SIZE: .48 KB
 ================================================================================
 
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MyDesktopApplication.Core\MyDesktopApplication.Core.csproj" />
   </ItemGroup>
@@ -3496,10 +3627,11 @@ SIZE: .36 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Shared/ServiceCollectionExtensions.cs
-SIZE: .35 KB
+SIZE: .69 KB
 ================================================================================
 
 using Microsoft.Extensions.DependencyInjection;
+using MyDesktopApplication.Shared.Services;
 using MyDesktopApplication.Shared.ViewModels;
 
 namespace MyDesktopApplication.Shared;
@@ -3508,15 +3640,34 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddCountryQuizApp(this IServiceCollection services)
     {
+        services.AddSingleton<FeedbackSettings>();
         services.AddTransient<CountryQuizViewModel>();
+        services.AddTransient<SwipeViewModel>();
+        services.AddTransient<MatchViewModel>();
+        services.AddTransient<RanksViewModel>();
+        services.AddTransient<SettingsViewModel>();
+        services.AddTransient<ShellViewModel>();
         return services;
     }
 }
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Shared/Services/FeedbackSettings.cs
+SIZE: .13 KB
+================================================================================
+
+namespace MyDesktopApplication.Shared.Services;
+
+public sealed class FeedbackSettings
+{
+    public bool Enabled { get; set; } = true;
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Shared/ViewModels/CountryQuizViewModel.cs
-SIZE: 8.57 KB
+SIZE: 9.23 KB
 ================================================================================
 
 using System.Collections.ObjectModel;
@@ -3525,14 +3676,16 @@ using CommunityToolkit.Mvvm.Input;
 using MyDesktopApplication.Core.Entities;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Shared.Data;
+using MyDesktopApplication.Shared.Services;
 
 namespace MyDesktopApplication.Shared.ViewModels;
 
-public partial class CountryQuizViewModel : ObservableObject
+public partial class CountryQuizViewModel : PageViewModel
 {
     private readonly IGameStateRepository? _gameStateRepository;
     private readonly IGameTelemetry? _telemetry;
     private readonly IFeedbackService? _feedback;
+    private readonly FeedbackSettings _feedbackSettings;
     private readonly Random _random = new();
     private readonly List<Country> _countries;
     private GameState _gameState = new();
@@ -3561,7 +3714,17 @@ public partial class CountryQuizViewModel : ObservableObject
 
     [ObservableProperty] private bool _isResetConfirmationVisible;
 
-    [ObservableProperty] private bool _soundEnabled = true;
+    public bool SoundEnabled
+    {
+        get => _feedbackSettings.Enabled;
+        set
+        {
+            if (_feedbackSettings.Enabled == value)
+                return;
+            _feedbackSettings.Enabled = value;
+            OnPropertyChanged();
+        }
+    }
 
     public bool IsCountry1Correct => HasAnswered && SelectedCountry == 1 && IsCorrectAnswer;
     public bool IsCountry1Wrong => HasAnswered && SelectedCountry == 1 && !IsCorrectAnswer;
@@ -3578,21 +3741,23 @@ public partial class CountryQuizViewModel : ObservableObject
     public ObservableCollection<QuestionType> QuestionTypes { get; } =
         new(Enum.GetValues<QuestionType>());
 
-    public CountryQuizViewModel() : this(null, null) { }
+    public CountryQuizViewModel() : this(null) { }
 
     public CountryQuizViewModel(
         IGameStateRepository? gameStateRepository,
         IGameTelemetry? telemetry = null,
-        IFeedbackService? feedback = null)
+        IFeedbackService? feedback = null,
+        FeedbackSettings? feedbackSettings = null)
     {
         _gameStateRepository = gameStateRepository;
         _telemetry = telemetry;
         _feedback = feedback;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
         _countries = [.. CountryData.GetAllCountries()];
         GenerateNewQuestion();
     }
 
-    public async Task InitializeAsync()
+    public override async Task InitializeAsync()
     {
         if (_gameStateRepository != null)
         {
@@ -3600,6 +3765,15 @@ public partial class CountryQuizViewModel : ObservableObject
             SyncScoresFromGameState();
         }
         GenerateNewQuestion();
+    }
+
+    public async Task ReloadStateAsync()
+    {
+        if (_gameStateRepository != null)
+        {
+            _gameState = await _gameStateRepository.GetOrCreateAsync("default");
+            SyncScoresFromGameState();
+        }
     }
 
     public void OnButtonPressed() => Play(FeedbackCue.Tap);
@@ -3768,6 +3942,1779 @@ public partial class CountryQuizViewModel : ObservableObject
     {
         var messages = new[] { "Not quite!", "Oops!", "Close one!", "Now you know!", "Learn something new!" };
         return messages[_random.Next(messages.Length)];
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/LeaderboardRowViewModel.cs
+SIZE: .64 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public sealed class LeaderboardRowViewModel
+{
+    public LeaderboardRowViewModel(int rank, Country country, double score, string scoreText)
+    {
+        Rank = rank;
+        Country = country;
+        Score = score;
+        ScoreText = scoreText;
+    }
+
+    public int Rank { get; }
+    public Country Country { get; }
+    public double Score { get; }
+    public string ScoreText { get; }
+
+    public string RankText => $"#{Rank}";
+    public string Flag => Country.Flag;
+    public string Name => Country.Name;
+    public string Stats => Country.GetSummary();
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/MatchViewModel.cs
+SIZE: 3.98 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Core.Ranking;
+using MyDesktopApplication.Shared.Data;
+using MyDesktopApplication.Shared.Services;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public partial class MatchViewModel : PageViewModel
+{
+    private const string UserId = "default";
+
+    private readonly IMatchVoteRepository? _repository;
+    private readonly IGameTelemetry? _telemetry;
+    private readonly IFeedbackService? _feedback;
+    private readonly FeedbackSettings _feedbackSettings;
+    private readonly Random _random = new();
+    private readonly IReadOnlyList<Country> _countries;
+    private readonly Dictionary<string, int> _matchCounts = new();
+    private Dictionary<string, double> _ratings = new();
+
+    [ObservableProperty] private Country? _left;
+    [ObservableProperty] private Country? _right;
+    [ObservableProperty] private int _totalMatches;
+
+    public string CountText => TotalMatches == 1 ? "1 matchup" : $"{TotalMatches} matchups";
+
+    public MatchViewModel() : this(null) { }
+
+    public MatchViewModel(
+        IMatchVoteRepository? repository,
+        IGameTelemetry? telemetry = null,
+        IFeedbackService? feedback = null,
+        FeedbackSettings? feedbackSettings = null)
+    {
+        _repository = repository;
+        _telemetry = telemetry;
+        _feedback = feedback;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
+        _countries = [.. CountryData.GetAllCountries()];
+        PickNext();
+    }
+
+    public override Task InitializeAsync() => ReloadAsync();
+
+    public async Task ReloadAsync()
+    {
+        _matchCounts.Clear();
+        _ratings = new Dictionary<string, double>();
+        TotalMatches = 0;
+
+        if (_repository is not null)
+        {
+            var votes = await _repository.GetForUserAsync(UserId);
+            TotalMatches = votes.Count;
+            foreach (var vote in votes)
+            {
+                _matchCounts[vote.WinnerCode] = _matchCounts.GetValueOrDefault(vote.WinnerCode) + 1;
+                _matchCounts[vote.LoserCode] = _matchCounts.GetValueOrDefault(vote.LoserCode) + 1;
+            }
+            _ratings = new Dictionary<string, double>(EloRatingService.Rate(votes));
+        }
+
+        PickNext();
+    }
+
+    [RelayCommand]
+    private Task PickLeft() => VoteAsync(leftWon: true);
+
+    [RelayCommand]
+    private Task PickRight() => VoteAsync(leftWon: false);
+
+    private async Task VoteAsync(bool leftWon)
+    {
+        var winner = leftWon ? Left : Right;
+        var loser = leftWon ? Right : Left;
+        if (winner is null || loser is null)
+            return;
+
+        Play(FeedbackCue.Like);
+
+        var now = DateTime.UtcNow;
+        EloRatingService.Apply(_ratings, winner.Code, loser.Code);
+        _matchCounts[winner.Code] = _matchCounts.GetValueOrDefault(winner.Code) + 1;
+        _matchCounts[loser.Code] = _matchCounts.GetValueOrDefault(loser.Code) + 1;
+        TotalMatches++;
+        _telemetry?.RecordMatch();
+
+        if (_repository is not null)
+        {
+            try
+            {
+                await _repository.AddVoteAsync(new MatchVote
+                {
+                    UserId = UserId,
+                    WinnerCode = winner.Code,
+                    LoserCode = loser.Code,
+                    VotedAt = now
+                });
+            }
+            catch
+            {
+            }
+        }
+
+        PickNext();
+    }
+
+    private void PickNext()
+    {
+        if (_countries.Count < 2)
+        {
+            Left = null;
+            Right = null;
+            return;
+        }
+        var (left, right) = CountrySelector.NextMatch(_countries, _matchCounts, _ratings, _random);
+        Left = left;
+        Right = right;
+    }
+
+    partial void OnTotalMatchesChanged(int value) => OnPropertyChanged(nameof(CountText));
+
+    private void Play(FeedbackCue cue)
+    {
+        if (_feedbackSettings.Enabled)
+            _feedback?.Play(cue);
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/PageViewModel.cs
+SIZE: .27 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public abstract class PageViewModel : ObservableObject
+{
+    public virtual Task InitializeAsync() => Task.CompletedTask;
+
+    public virtual Task ActivateAsync() => Task.CompletedTask;
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/RanksViewModel.cs
+SIZE: 3.41 KB
+================================================================================
+
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Core.Ranking;
+using MyDesktopApplication.Shared.Data;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public partial class RanksViewModel : PageViewModel
+{
+    private const string UserId = "default";
+
+    private readonly ISwipeVoteRepository? _swipeRepository;
+    private readonly IMatchVoteRepository? _matchRepository;
+    private readonly IReadOnlyDictionary<string, Country> _countriesByCode;
+
+    [ObservableProperty] private bool _showSwipe = true;
+
+    public bool ShowMatch => !ShowSwipe;
+
+    public ObservableCollection<LeaderboardRowViewModel> SwipeRows { get; } = new();
+    public ObservableCollection<LeaderboardRowViewModel> MatchRows { get; } = new();
+
+    public bool SwipeEmpty => SwipeRows.Count == 0;
+    public bool MatchEmpty => MatchRows.Count == 0;
+
+    public RanksViewModel() : this(null, null) { }
+
+    public RanksViewModel(ISwipeVoteRepository? swipeRepository, IMatchVoteRepository? matchRepository)
+    {
+        _swipeRepository = swipeRepository;
+        _matchRepository = matchRepository;
+        _countriesByCode = CountryData.GetAllCountries().ToDictionary(c => c.Code);
+    }
+
+    public override Task InitializeAsync() => ActivateAsync();
+
+    public override Task ActivateAsync() => RefreshAsync();
+
+    [RelayCommand]
+    private void ShowSwipeTab() => ShowSwipe = true;
+
+    [RelayCommand]
+    private void ShowMatchTab() => ShowSwipe = false;
+
+    public async Task RefreshAsync()
+    {
+        SwipeRows.Clear();
+        MatchRows.Clear();
+
+        if (_swipeRepository is not null)
+        {
+            var votes = await _swipeRepository.GetForUserAsync(UserId);
+            var ranked = SwipeRankingService.Rank(votes, DateTime.UtcNow);
+            var rank = 1;
+            foreach (var entry in ranked)
+            {
+                if (!_countriesByCode.TryGetValue(entry.CountryCode, out var country))
+                    continue;
+                var text = $"{entry.Score:+0.0;-0.0;0.0}   \U0001F44D{entry.Likes}  \U0001F44E{entry.Dislikes}";
+                SwipeRows.Add(new LeaderboardRowViewModel(rank++, country, entry.Score, text));
+            }
+        }
+
+        if (_matchRepository is not null)
+        {
+            var votes = await _matchRepository.GetForUserAsync(UserId);
+            var ratings = EloRatingService.Rate(votes);
+            var counts = new Dictionary<string, int>();
+            foreach (var vote in votes)
+            {
+                counts[vote.WinnerCode] = counts.GetValueOrDefault(vote.WinnerCode) + 1;
+                counts[vote.LoserCode] = counts.GetValueOrDefault(vote.LoserCode) + 1;
+            }
+            var rank = 1;
+            foreach (var pair in ratings.OrderByDescending(p => p.Value))
+            {
+                if (!_countriesByCode.TryGetValue(pair.Key, out var country))
+                    continue;
+                var played = counts.GetValueOrDefault(pair.Key);
+                var text = $"{pair.Value:0} Elo   {played} played";
+                MatchRows.Add(new LeaderboardRowViewModel(rank++, country, pair.Value, text));
+            }
+        }
+
+        OnPropertyChanged(nameof(SwipeEmpty));
+        OnPropertyChanged(nameof(MatchEmpty));
+    }
+
+    partial void OnShowSwipeChanged(bool value) => OnPropertyChanged(nameof(ShowMatch));
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/SettingsViewModel.cs
+SIZE: 4.61 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.Services;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public partial class SettingsViewModel : PageViewModel
+{
+    private const string UserId = "default";
+
+    private readonly IGameStateRepository? _gameStateRepository;
+    private readonly ISwipeVoteRepository? _swipeRepository;
+    private readonly IMatchVoteRepository? _matchRepository;
+    private readonly IDataExchangeService? _dataExchange;
+    private readonly IGameTelemetry? _telemetry;
+    private readonly FeedbackSettings _feedbackSettings;
+
+    private string? _pendingImport;
+
+    [ObservableProperty] private string _statusText = "";
+    [ObservableProperty] private int _swipeCount;
+    [ObservableProperty] private int _matchCount;
+    [ObservableProperty] private bool _isResetConfirmationVisible;
+    [ObservableProperty] private bool _isImportConfirmationVisible;
+
+    public event EventHandler? DataChanged;
+
+    public bool SoundEnabled
+    {
+        get => _feedbackSettings.Enabled;
+        set
+        {
+            if (_feedbackSettings.Enabled == value)
+                return;
+            _feedbackSettings.Enabled = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CanExchange => _dataExchange is not null;
+    public bool HasStatus => !string.IsNullOrEmpty(StatusText);
+
+    public SettingsViewModel() : this(null, null, null, null) { }
+
+    public SettingsViewModel(
+        IGameStateRepository? gameStateRepository,
+        ISwipeVoteRepository? swipeRepository,
+        IMatchVoteRepository? matchRepository,
+        IDataExchangeService? dataExchange,
+        IGameTelemetry? telemetry = null,
+        FeedbackSettings? feedbackSettings = null)
+    {
+        _gameStateRepository = gameStateRepository;
+        _swipeRepository = swipeRepository;
+        _matchRepository = matchRepository;
+        _dataExchange = dataExchange;
+        _telemetry = telemetry;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
+    }
+
+    partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(HasStatus));
+
+    public override Task InitializeAsync() => RefreshCountsAsync();
+
+    public override Task ActivateAsync() => RefreshCountsAsync();
+
+    private async Task RefreshCountsAsync()
+    {
+        if (_swipeRepository is not null)
+            SwipeCount = (await _swipeRepository.GetForUserAsync(UserId)).Count;
+        if (_matchRepository is not null)
+            MatchCount = (await _matchRepository.GetForUserAsync(UserId)).Count;
+    }
+
+    [RelayCommand]
+    private void ToggleSound() => SoundEnabled = !SoundEnabled;
+
+    [RelayCommand]
+    private void RequestReset() => IsResetConfirmationVisible = true;
+
+    [RelayCommand]
+    private void CancelReset() => IsResetConfirmationVisible = false;
+
+    [RelayCommand]
+    private async Task ConfirmReset()
+    {
+        IsResetConfirmationVisible = false;
+
+        if (_swipeRepository is not null)
+            await _swipeRepository.ClearAsync(UserId);
+        if (_matchRepository is not null)
+            await _matchRepository.ClearAsync(UserId);
+        if (_gameStateRepository is not null)
+        {
+            var state = await _gameStateRepository.GetOrCreateAsync(UserId);
+            state.Reset();
+            await _gameStateRepository.SaveAsync(state);
+        }
+
+        _telemetry?.RecordGameReset();
+        await RefreshCountsAsync();
+        StatusText = "All progress reset.";
+        DataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Task<string> BuildExportAsync()
+        => _dataExchange is null ? Task.FromResult(string.Empty) : _dataExchange.ExportAsync(UserId);
+
+    public void BeginImport(string json)
+    {
+        _pendingImport = json;
+        IsImportConfirmationVisible = true;
+    }
+
+    [RelayCommand]
+    private void CancelImport()
+    {
+        _pendingImport = null;
+        IsImportConfirmationVisible = false;
+    }
+
+    [RelayCommand]
+    private async Task ConfirmImport()
+    {
+        IsImportConfirmationVisible = false;
+        if (_dataExchange is null || _pendingImport is null)
+            return;
+
+        try
+        {
+            var result = await _dataExchange.ImportAsync(UserId, _pendingImport);
+            StatusText = $"Imported {result.SwipeVotes} swipes and {result.MatchVotes} matchups.";
+            await RefreshCountsAsync();
+            DataChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            StatusText = "Import failed: " + ex.Message;
+        }
+        finally
+        {
+            _pendingImport = null;
+        }
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/ShellViewModel.cs
+SIZE: 3.08 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.Services;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public partial class ShellViewModel : ObservableObject
+{
+    private readonly IFeedbackService? _feedback;
+    private readonly FeedbackSettings _feedbackSettings;
+    private bool _initialized;
+
+    public CountryQuizViewModel Quiz { get; }
+    public SwipeViewModel Swipe { get; }
+    public MatchViewModel Match { get; }
+    public RanksViewModel Ranks { get; }
+    public SettingsViewModel Settings { get; }
+
+    [ObservableProperty] private PageViewModel? _currentPage;
+    [ObservableProperty] private string _currentTab = "Quiz";
+
+    public bool IsQuiz => CurrentTab == "Quiz";
+    public bool IsSwipe => CurrentTab == "Swipe";
+    public bool IsMatch => CurrentTab == "Match";
+    public bool IsRanks => CurrentTab == "Ranks";
+    public bool IsSettings => CurrentTab == "Settings";
+
+    public ShellViewModel()
+        : this(new CountryQuizViewModel(), new SwipeViewModel(), new MatchViewModel(), new RanksViewModel(), new SettingsViewModel())
+    {
+    }
+
+    public ShellViewModel(
+        CountryQuizViewModel quiz,
+        SwipeViewModel swipe,
+        MatchViewModel match,
+        RanksViewModel ranks,
+        SettingsViewModel settings,
+        IFeedbackService? feedback = null,
+        FeedbackSettings? feedbackSettings = null)
+    {
+        Quiz = quiz;
+        Swipe = swipe;
+        Match = match;
+        Ranks = ranks;
+        Settings = settings;
+        _feedback = feedback;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
+
+        Settings.DataChanged += OnDataChanged;
+        CurrentPage = Quiz;
+    }
+
+    public async Task InitializeAsync()
+    {
+        if (_initialized)
+            return;
+        _initialized = true;
+
+        await Quiz.InitializeAsync();
+        await Swipe.InitializeAsync();
+        await Match.InitializeAsync();
+        await Settings.InitializeAsync();
+
+        CurrentTab = "Quiz";
+        CurrentPage = Quiz;
+    }
+
+    [RelayCommand]
+    private async Task Navigate(string key)
+    {
+        CurrentTab = key;
+        CurrentPage = key switch
+        {
+            "Swipe" => Swipe,
+            "Match" => Match,
+            "Ranks" => Ranks,
+            "Settings" => Settings,
+            _ => Quiz
+        };
+
+        if (CurrentPage is not null)
+            await CurrentPage.ActivateAsync();
+    }
+
+    public void OnButtonPressed()
+    {
+        if (_feedbackSettings.Enabled)
+            _feedback?.Play(FeedbackCue.Tap);
+    }
+
+    private async void OnDataChanged(object? sender, EventArgs e)
+    {
+        await Quiz.ReloadStateAsync();
+        await Swipe.ReloadAsync();
+        await Match.ReloadAsync();
+        await Ranks.RefreshAsync();
+    }
+
+    partial void OnCurrentTabChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsQuiz));
+        OnPropertyChanged(nameof(IsSwipe));
+        OnPropertyChanged(nameof(IsMatch));
+        OnPropertyChanged(nameof(IsRanks));
+        OnPropertyChanged(nameof(IsSettings));
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/ViewModels/SwipeViewModel.cs
+SIZE: 3.43 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Core.Ranking;
+using MyDesktopApplication.Shared.Data;
+using MyDesktopApplication.Shared.Services;
+
+namespace MyDesktopApplication.Shared.ViewModels;
+
+public partial class SwipeViewModel : PageViewModel
+{
+    private const string UserId = "default";
+
+    private readonly ISwipeVoteRepository? _repository;
+    private readonly IGameTelemetry? _telemetry;
+    private readonly IFeedbackService? _feedback;
+    private readonly FeedbackSettings _feedbackSettings;
+    private readonly Random _random = new();
+    private readonly IReadOnlyList<Country> _countries;
+    private readonly Dictionary<string, DateTime> _lastSeen = new();
+
+    [ObservableProperty] private Country? _current;
+    [ObservableProperty] private int _totalSwipes;
+
+    public string CountText => TotalSwipes == 1 ? "1 swipe" : $"{TotalSwipes} swipes";
+    public string CurrentSummary => Current?.GetSummary() ?? string.Empty;
+
+    public SwipeViewModel() : this(null) { }
+
+    public SwipeViewModel(
+        ISwipeVoteRepository? repository,
+        IGameTelemetry? telemetry = null,
+        IFeedbackService? feedback = null,
+        FeedbackSettings? feedbackSettings = null)
+    {
+        _repository = repository;
+        _telemetry = telemetry;
+        _feedback = feedback;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
+        _countries = [.. CountryData.GetAllCountries()];
+        PickNext();
+    }
+
+    public override Task InitializeAsync() => ReloadAsync();
+
+    public async Task ReloadAsync()
+    {
+        _lastSeen.Clear();
+        TotalSwipes = 0;
+        if (_repository is not null)
+        {
+            var votes = await _repository.GetForUserAsync(UserId);
+            TotalSwipes = votes.Count;
+            foreach (var vote in votes)
+                _lastSeen[vote.CountryCode] = vote.VotedAt;
+        }
+        PickNext();
+    }
+
+    [RelayCommand]
+    private Task Like() => VoteAsync(true);
+
+    [RelayCommand]
+    private Task Dislike() => VoteAsync(false);
+
+    private async Task VoteAsync(bool liked)
+    {
+        var country = Current;
+        if (country is null)
+            return;
+
+        Play(liked ? FeedbackCue.Like : FeedbackCue.Dislike);
+
+        var now = DateTime.UtcNow;
+        _lastSeen[country.Code] = now;
+        TotalSwipes++;
+        _telemetry?.RecordSwipe(liked);
+
+        if (_repository is not null)
+        {
+            try
+            {
+                await _repository.AddVoteAsync(new SwipeVote
+                {
+                    UserId = UserId,
+                    CountryCode = country.Code,
+                    Liked = liked,
+                    VotedAt = now
+                });
+            }
+            catch
+            {
+            }
+        }
+
+        PickNext(country.Code);
+    }
+
+    private void PickNext(string? exclude = null)
+    {
+        if (_countries.Count == 0)
+        {
+            Current = null;
+            return;
+        }
+        Current = CountrySelector.NextSwipe(_countries, _lastSeen, _random, exclude);
+    }
+
+    partial void OnTotalSwipesChanged(int value) => OnPropertyChanged(nameof(CountText));
+
+    partial void OnCurrentChanged(Country? value) => OnPropertyChanged(nameof(CurrentSummary));
+
+    private void Play(FeedbackCue cue)
+    {
+        if (_feedbackSettings.Enabled)
+            _feedback?.Play(cue);
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/MatchView.axaml
+SIZE: 3.90 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.MatchView"
+             x:DataType="vm:MatchViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.matchcard">
+            <Setter Property="Background" Value="#1e293b"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.matchcard:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.96)"/>
+        </Style>
+        <Style Selector="Button.matchcard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#243247"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16,12" HorizontalAlignment="Center" MaxWidth="620">
+
+        <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
+            <TextBlock Text="Head to head" FontSize="20" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="{Binding CountText}" FontSize="13" Foreground="#94a3b8"/>
+            <TextBlock Text="Tap the country you prefer." FontSize="14" Foreground="#e2e8f0" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" VerticalAlignment="Stretch">
+            <Button Grid.Column="0" Classes="matchcard" Command="{Binding PickLeftCommand}">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Left.Flag}" FontSize="64" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Left.Name}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Left.Continent}" FontSize="12" Foreground="#60a5fa"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <TextBlock Grid.Column="1" Text="VS" FontSize="16" FontWeight="Bold"
+                       Foreground="#475569" VerticalAlignment="Center" Margin="10,0"/>
+
+            <Button Grid.Column="2" Classes="matchcard" Command="{Binding PickRightCommand}">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Right.Flag}" FontSize="64" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Right.Name}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Right.Continent}" FontSize="12" Foreground="#60a5fa"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="Pairings favour close matchups and countries you have rated least."
+                   FontSize="11" Foreground="#64748b" TextAlignment="Center" TextWrapping="Wrap"
+                   Margin="0,12,0,0"/>
+    </Grid>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/MatchView.axaml.cs
+SIZE: .18 KB
+================================================================================
+
+using Avalonia.Controls;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class MatchView : UserControl
+{
+    public MatchView()
+    {
+        InitializeComponent();
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/QuizView.axaml
+SIZE: 11.98 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:conv="using:MyDesktopApplication.Shared.Converters"
+             x:Class="MyDesktopApplication.Shared.Views.QuizView"
+             x:DataType="vm:CountryQuizViewModel">
+
+    <UserControl.Resources>
+        <conv:QuestionTypeLabelConverter x:Key="QuestionTypeLabelConverter"/>
+        <conv:AnswerStateToBackgroundConverter x:Key="AnswerStateBgConverter"/>
+        <conv:AnswerStateToBorderConverter x:Key="AnswerStateBorderConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Button.answer">
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.answer:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)"/>
+        </Style>
+        <Style Selector="Button.answer:disabled">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <Style Selector="ListBox.chips">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem">
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Background" Value="#1e293b"/>
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#334155"/>
+        </Style>
+        <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3b82f6"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="14,10" HorizontalAlignment="Center" MaxWidth="560">
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Country Quiz" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding ScoreText}" FontSize="13" Foreground="#94a3b8"/>
+                            <TextBlock Text="{Binding StreakText}" FontSize="13" Foreground="#94a3b8"/>
+                            <TextBlock Text="{Binding BestStreakText}" FontSize="13" Foreground="#94a3b8"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding AccuracyText}" FontSize="13" Foreground="#94a3b8"/>
+                        <ListBox Classes="chips"
+                                 ItemsSource="{Binding QuestionTypes}"
+                                 SelectedItem="{Binding SelectedQuestionType}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:CompileBindings="False">
+                                    <TextBlock Text="{Binding Converter={StaticResource QuestionTypeLabelConverter}}"
+                                               Foreground="White" FontSize="13"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding QuestionText}"
+                           FontSize="16" FontWeight="SemiBold" Foreground="#e2e8f0"
+                           TextWrapping="Wrap" TextAlignment="Center"/>
+
+                <Button Classes="answer"
+                        Command="{Binding SelectCountryCommand}" CommandParameter="1"
+                        IsEnabled="{Binding !HasAnswered}"
+                        HorizontalAlignment="Stretch" MinHeight="88"
+                        CornerRadius="12" Padding="0" BorderThickness="2" Cursor="Hand">
+                    <Button.Background>
+                        <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
+                            <Binding Path="IsCountry1Correct"/>
+                            <Binding Path="IsCountry1Wrong"/>
+                        </MultiBinding>
+                    </Button.Background>
+                    <Button.BorderBrush>
+                        <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
+                            <Binding Path="IsCountry1Correct"/>
+                            <Binding Path="IsCountry1Wrong"/>
+                        </MultiBinding>
+                    </Button.BorderBrush>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
+                        <TextBlock Text="{Binding Country1.Flag}" FontSize="40" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Country1.Name}"
+                                   FontSize="17" FontWeight="SemiBold" Foreground="White"
+                                   VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Country1Value}"
+                                   FontSize="13" Foreground="#22c55e" FontWeight="Bold"
+                                   VerticalAlignment="Center" IsVisible="{Binding HasAnswered}"/>
+                    </Grid>
+                </Button>
+
+                <TextBlock Text="VS" FontSize="14" FontWeight="Bold"
+                           Foreground="#475569" TextAlignment="Center"/>
+
+                <Button Classes="answer"
+                        Command="{Binding SelectCountryCommand}" CommandParameter="2"
+                        IsEnabled="{Binding !HasAnswered}"
+                        HorizontalAlignment="Stretch" MinHeight="88"
+                        CornerRadius="12" Padding="0" BorderThickness="2" Cursor="Hand">
+                    <Button.Background>
+                        <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
+                            <Binding Path="IsCountry2Correct"/>
+                            <Binding Path="IsCountry2Wrong"/>
+                        </MultiBinding>
+                    </Button.Background>
+                    <Button.BorderBrush>
+                        <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
+                            <Binding Path="IsCountry2Correct"/>
+                            <Binding Path="IsCountry2Wrong"/>
+                        </MultiBinding>
+                    </Button.BorderBrush>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
+                        <TextBlock Text="{Binding Country2.Flag}" FontSize="40" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Country2.Name}"
+                                   FontSize="17" FontWeight="SemiBold" Foreground="White"
+                                   VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Country2Value}"
+                                   FontSize="13" Foreground="#22c55e" FontWeight="Bold"
+                                   VerticalAlignment="Center" IsVisible="{Binding HasAnswered}"/>
+                    </Grid>
+                </Button>
+
+                <Border Background="#1e293b" CornerRadius="10" Padding="14"
+                        IsVisible="{Binding HasAnswered}">
+                    <TextBlock Text="{Binding ResultMessage}"
+                               FontSize="17" FontWeight="SemiBold" Foreground="#e2e8f0"
+                               TextAlignment="Center" TextWrapping="Wrap"/>
+                </Border>
+
+                <TextBlock Text="{Binding CountryDetailsText}"
+                           FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"
+                           IsVisible="{Binding HasAnswered}"/>
+
+                <Button Content="Next Round"
+                        Command="{Binding NextRoundCommand}"
+                        IsVisible="{Binding HasAnswered}"
+                        HorizontalAlignment="Stretch" MinHeight="56" Padding="16,12"
+                        FontSize="18" FontWeight="SemiBold"
+                        Background="#3b82f6" Foreground="White"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        CornerRadius="10" Cursor="Hand"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                            Spacing="12" Margin="0,4,0,8">
+                    <Button Command="{Binding ToggleSoundCommand}" MinWidth="120" MinHeight="42"
+                            Background="#334155" Foreground="White"
+                            HorizontalContentAlignment="Center" CornerRadius="8" FontSize="13">
+                        <Panel>
+                            <TextBlock Text="&#x1F50A; Sound" IsVisible="{Binding SoundEnabled}"/>
+                            <TextBlock Text="&#x1F507; Muted" IsVisible="{Binding !SoundEnabled}"/>
+                        </Panel>
+                    </Button>
+                    <Button Content="Reset Game" Command="{Binding RequestResetGameCommand}"
+                            MinWidth="120" MinHeight="42"
+                            Background="#475569" Foreground="White"
+                            HorizontalContentAlignment="Center" CornerRadius="8" FontSize="13"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border IsVisible="{Binding IsResetConfirmationVisible}" Background="#CC000000">
+            <Border Background="#1e293b" CornerRadius="16" Padding="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="280" MaxWidth="360"
+                    BorderBrush="#334155" BorderThickness="1" Margin="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Reset Game?" FontSize="20" FontWeight="Bold"
+                               Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="This resets your quiz score and streak. High scores are kept."
+                               FontSize="13" Foreground="#94a3b8"
+                               TextWrapping="Wrap" TextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Content="Cancel"
+                                Command="{Binding CancelResetGameCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#475569" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                        <Button Grid.Column="2" Content="Yes, Reset"
+                                Command="{Binding ConfirmResetGameCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#dc2626" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Panel>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/QuizView.axaml.cs
+SIZE: .18 KB
+================================================================================
+
+using Avalonia.Controls;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class QuizView : UserControl
+{
+    public QuizView()
+    {
+        InitializeComponent();
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/RanksView.axaml
+SIZE: 6.83 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.RanksView"
+             x:DataType="vm:RanksViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.seg">
+            <Setter Property="Background" Value="#1e293b"/>
+            <Setter Property="Foreground" Value="#94a3b8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.seg.active">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.seg.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3b82f6"/>
+        </Style>
+        <Style Selector="Expander">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="14,12" HorizontalAlignment="Center" MaxWidth="620">
+
+        <TextBlock Grid.Row="0" Text="Leaderboards" FontSize="20" FontWeight="Bold"
+                   Foreground="White" Margin="0,0,0,10"/>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,10,*" Margin="0,0,0,12">
+            <Button Grid.Column="0" Classes="seg" Classes.active="{Binding ShowSwipe}"
+                    Command="{Binding ShowSwipeTabCommand}" Content="&#x1F44D; Swipe favourites"/>
+            <Button Grid.Column="2" Classes="seg" Classes.active="{Binding ShowMatch}"
+                    Command="{Binding ShowMatchTabCommand}" Content="&#x2694; Match favourites"/>
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <StackPanel IsVisible="{Binding ShowSwipe}">
+                    <TextBlock Text="Ranked most to least favoured, with recent swipes weighted highest."
+                               FontSize="12" Foreground="#64748b" TextWrapping="Wrap" Margin="2,0,2,10"/>
+                    <TextBlock Text="No swipes yet. Visit the Swipe tab to build this list."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap"
+                               IsVisible="{Binding SwipeEmpty}" Margin="2,8"/>
+                    <ItemsControl ItemsSource="{Binding SwipeRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LeaderboardRowViewModel">
+                                <Expander>
+                                    <Expander.Header>
+                                        <Grid ColumnDefinitions="40,34,*,Auto">
+                                            <TextBlock Text="{Binding RankText}" Foreground="#94a3b8"
+                                                       FontSize="13" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="22"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="White"
+                                                       FontSize="14" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="4,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding ScoreText}" Foreground="#60a5fa"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
+                                        </Grid>
+                                    </Expander.Header>
+                                    <TextBlock Text="{Binding Stats}" FontSize="12" Foreground="#cbd5e1"
+                                               TextWrapping="Wrap" LineHeight="20" Margin="8,4"/>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding ShowMatch}">
+                    <TextBlock Text="Elo ratings from your head-to-head picks. Everyone starts at 1500."
+                               FontSize="12" Foreground="#64748b" TextWrapping="Wrap" Margin="2,0,2,10"/>
+                    <TextBlock Text="No matchups yet. Visit the Match tab to build this list."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap"
+                               IsVisible="{Binding MatchEmpty}" Margin="2,8"/>
+                    <ItemsControl ItemsSource="{Binding MatchRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LeaderboardRowViewModel">
+                                <Expander>
+                                    <Expander.Header>
+                                        <Grid ColumnDefinitions="40,34,*,Auto">
+                                            <TextBlock Text="{Binding RankText}" Foreground="#94a3b8"
+                                                       FontSize="13" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="22"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="White"
+                                                       FontSize="14" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="4,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding ScoreText}" Foreground="#60a5fa"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
+                                        </Grid>
+                                    </Expander.Header>
+                                    <TextBlock Text="{Binding Stats}" FontSize="12" Foreground="#cbd5e1"
+                                               TextWrapping="Wrap" LineHeight="20" Margin="8,4"/>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/RanksView.axaml.cs
+SIZE: .18 KB
+================================================================================
+
+using Avalonia.Controls;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class RanksView : UserControl
+{
+    public RanksView()
+    {
+        InitializeComponent();
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/SettingsView.axaml
+SIZE: 7.70 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.action">
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="16,12" HorizontalAlignment="Center" MaxWidth="560">
+
+                <TextBlock Text="Data &amp; settings" FontSize="20" FontWeight="Bold" Foreground="White"/>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Stored activity" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal" Spacing="18">
+                            <TextBlock Text="{Binding SwipeCount, StringFormat='Swipes: {0}'}"
+                                       FontSize="13" Foreground="#94a3b8"/>
+                            <TextBlock Text="{Binding MatchCount, StringFormat='Matchups: {0}'}"
+                                       FontSize="13" Foreground="#94a3b8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Feedback" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <Button Classes="action" Command="{Binding ToggleSoundCommand}"
+                                Background="#334155" Foreground="White">
+                            <Panel>
+                                <TextBlock Text="&#x1F50A; Sound and haptics on" IsVisible="{Binding SoundEnabled}"/>
+                                <TextBlock Text="&#x1F507; Sound and haptics off" IsVisible="{Binding !SoundEnabled}"/>
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Backup" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Export saves your quiz, swipe and match history to a file. Import replaces everything on this device with a saved file."
+                                   FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"/>
+                        <Button Name="ExportButton" Classes="action" Click="OnExportClick"
+                                IsEnabled="{Binding CanExchange}"
+                                Background="#334155" Foreground="White" Content="Export data to a file"/>
+                        <Button Name="ImportButton" Classes="action" Click="OnImportClick"
+                                IsEnabled="{Binding CanExchange}"
+                                Background="#334155" Foreground="White" Content="Import data from a file"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Reset" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Clears all swipe and match history and resets quiz progress."
+                                   FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"/>
+                        <Button Classes="action" Command="{Binding RequestResetCommand}"
+                                Background="#7f1d1d" Foreground="White" Content="Reset all data"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="#22c55e"
+                           TextWrapping="Wrap" IsVisible="{Binding HasStatus}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border IsVisible="{Binding IsResetConfirmationVisible}" Background="#CC000000">
+            <Border Background="#1e293b" CornerRadius="16" Padding="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="280" MaxWidth="360" BorderBrush="#334155" BorderThickness="1" Margin="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Reset all data?" FontSize="20" FontWeight="Bold"
+                               Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="This permanently clears your swipe and match history and resets quiz progress. This cannot be undone."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Content="Cancel" Command="{Binding CancelResetCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#475569" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                        <Button Grid.Column="2" Content="Yes, reset" Command="{Binding ConfirmResetCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#dc2626" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <Border IsVisible="{Binding IsImportConfirmationVisible}" Background="#CC000000">
+            <Border Background="#1e293b" CornerRadius="16" Padding="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="280" MaxWidth="360" BorderBrush="#334155" BorderThickness="1" Margin="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Import and replace?" FontSize="20" FontWeight="Bold"
+                               Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="Importing replaces all current data on this device with the file you chose."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Content="Cancel" Command="{Binding CancelImportCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#475569" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                        <Button Grid.Column="2" Content="Replace" Command="{Binding ConfirmImportCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#3b82f6" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/SettingsView.axaml.cs
+SIZE: 2.34 KB
+================================================================================
+
+using System;
+using System.IO;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using MyDesktopApplication.Shared.ViewModels;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class SettingsView : UserControl
+{
+    public SettingsView()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnExportClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm)
+            return;
+        var top = TopLevel.GetTopLevel(this);
+        if (top is null)
+            return;
+
+        var json = await vm.BuildExportAsync();
+        if (string.IsNullOrEmpty(json))
+            return;
+
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export Country Quiz data",
+            SuggestedFileName = "countryquiz-data.json",
+            DefaultExtension = "json",
+            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+        if (file is null)
+            return;
+
+        try
+        {
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(json);
+            vm.StatusText = $"Exported to {file.Name}.";
+        }
+        catch (Exception ex)
+        {
+            vm.StatusText = "Export failed: " + ex.Message;
+        }
+    }
+
+    private async void OnImportClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm)
+            return;
+        var top = TopLevel.GetTopLevel(this);
+        if (top is null)
+            return;
+
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import Country Quiz data",
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+        if (files.Count == 0)
+            return;
+
+        try
+        {
+            await using var stream = await files[0].OpenReadAsync();
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            vm.BeginImport(json);
+        }
+        catch (Exception ex)
+        {
+            vm.StatusText = "Could not read file: " + ex.Message;
+        }
+    }
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/ShellView.axaml
+SIZE: 4.77 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:views="using:MyDesktopApplication.Shared.Views"
+             x:Class="MyDesktopApplication.Shared.Views.ShellView"
+             x:DataType="vm:ShellViewModel"
+             Background="#0f172a">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:CountryQuizViewModel">
+            <views:QuizView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:SwipeViewModel">
+            <views:SwipeView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:MatchViewModel">
+            <views:MatchView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:RanksViewModel">
+            <views:RanksView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel">
+            <views:SettingsView/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="2,6"/>
+            <Setter Property="MinHeight" Value="54"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#94a3b8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1f2937"/>
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Foreground" Value="#60a5fa"/>
+        </Style>
+        <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1e293b"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="*,Auto">
+        <ContentControl Grid.Row="0" Content="{Binding CurrentPage}"/>
+
+        <Border Grid.Row="1" Background="#111827" BorderBrush="#1f2937" BorderThickness="0,1,0,0" Padding="6,4">
+            <Grid ColumnDefinitions="*,*,*,*,*">
+                <Button Grid.Column="0" Classes="nav" Classes.active="{Binding IsQuiz}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Quiz">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F9E0;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Quiz" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="nav" Classes.active="{Binding IsSwipe}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Swipe">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F44D;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Swipe" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="nav" Classes.active="{Binding IsMatch}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Match">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x2694;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Match" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="3" Classes="nav" Classes.active="{Binding IsRanks}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Ranks">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F3C6;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Ranks" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="4" Classes="nav" Classes.active="{Binding IsSettings}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Settings">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x2699;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Data" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/ShellView.axaml.cs
+SIZE: .46 KB
+================================================================================
+
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using MyDesktopApplication.Shared.ViewModels;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class ShellView : UserControl
+{
+    public ShellView()
+    {
+        InitializeComponent();
+        AddHandler(Button.ClickEvent, OnButtonClick, RoutingStrategies.Bubble);
+    }
+
+    private void OnButtonClick(object? sender, RoutedEventArgs e)
+        => (DataContext as ShellViewModel)?.OnButtonPressed();
+}
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/SwipeView.axaml
+SIZE: 3.26 KB
+================================================================================
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.SwipeView"
+             x:DataType="vm:SwipeViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.vote">
+            <Setter Property="MinHeight" Value="64"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.vote:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.95)"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16,12" HorizontalAlignment="Center" MaxWidth="560">
+
+        <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
+            <TextBlock Text="Swipe the world" FontSize="20" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="{Binding CountText}" FontSize="13" Foreground="#94a3b8"/>
+        </StackPanel>
+
+        <Border x:Name="SwipeCard" Grid.Row="1"
+                Background="#1e293b" CornerRadius="18" Padding="22"
+                BorderBrush="#334155" BorderThickness="1"
+                VerticalAlignment="Center">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{Binding Current.Flag}" FontSize="76" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Current.Name}" FontSize="26" FontWeight="Bold"
+                           Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Current.Continent}" FontSize="14" Foreground="#60a5fa"
+                           TextAlignment="Center"/>
+                <Border Background="#0f172a" CornerRadius="10" Padding="14">
+                    <TextBlock Text="{Binding CurrentSummary}" FontSize="13" Foreground="#cbd5e1"
+                               TextWrapping="Wrap" LineHeight="20"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="*,12,*">
+                <Button Grid.Column="0" Classes="vote" Command="{Binding DislikeCommand}"
+                        Background="#7f1d1d" Foreground="White" Content="&#x1F44E;  Nope"/>
+                <Button Grid.Column="2" Classes="vote" Command="{Binding LikeCommand}"
+                        Background="#166534" Foreground="White" Content="&#x1F44D;  Like"/>
+            </Grid>
+            <TextBlock Text="Drag the card left or right, or use the buttons."
+                       FontSize="11" Foreground="#64748b" TextAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
+
+
+================================================================================
+FILE: src/MyDesktopApplication.Shared/Views/SwipeView.axaml.cs
+SIZE: 1.58 KB
+================================================================================
+
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using MyDesktopApplication.Shared.ViewModels;
+
+namespace MyDesktopApplication.Shared.Views;
+
+public partial class SwipeView : UserControl
+{
+    private const double Threshold = 110;
+
+    private readonly TranslateTransform _translate = new();
+    private Border? _card;
+    private bool _dragging;
+    private double _startX;
+
+    public SwipeView()
+    {
+        InitializeComponent();
+        _card = this.FindControl<Border>("SwipeCard");
+        if (_card is not null)
+        {
+            _card.RenderTransform = _translate;
+            _card.PointerPressed += OnPointerPressed;
+            _card.PointerMoved += OnPointerMoved;
+            _card.PointerReleased += OnPointerReleased;
+        }
+    }
+
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _dragging = true;
+        _startX = e.GetPosition(this).X;
+        e.Pointer.Capture(_card);
+    }
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_dragging)
+            return;
+        _translate.X = e.GetPosition(this).X - _startX;
+    }
+
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_dragging)
+            return;
+        _dragging = false;
+        var dx = _translate.X;
+        _translate.X = 0;
+        e.Pointer.Capture(null);
+
+        if (DataContext is not SwipeViewModel vm)
+            return;
+        if (dx >= Threshold)
+            vm.LikeCommand.Execute(null);
+        else if (dx <= -Threshold)
+            vm.DislikeCommand.Execute(null);
+    }
+}
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.Core.Tests/CountrySelectorTests.cs
+SIZE: 1.88 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Ranking;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Core.Tests;
+
+public class CountrySelectorTests
+{
+    private static List<Country> Make(int count) => Enumerable.Range(0, count)
+        .Select(i => new Country { Code = $"C{i:00}", Name = $"Country {i}", Iso2 = "AA" })
+        .ToList();
+
+    [Fact]
+    public void NextSwipe_NeverReturnsExcluded()
+    {
+        var countries = Make(20);
+        var rng = new Random(7);
+
+        for (var i = 0; i < 40; i++)
+        {
+            var pick = CountrySelector.NextSwipe(countries, new Dictionary<string, DateTime>(), rng, exclude: "C05");
+            pick.Code.ShouldNotBe("C05");
+        }
+    }
+
+    [Fact]
+    public void NextSwipe_PrefersUnseenOverSeen()
+    {
+        var countries = Make(20);
+        var seen = new Dictionary<string, DateTime>();
+        for (var i = 0; i < 5; i++)
+            seen[$"C{i:00}"] = DateTime.UtcNow;
+        var rng = new Random(11);
+
+        for (var i = 0; i < 40; i++)
+        {
+            var pick = CountrySelector.NextSwipe(countries, seen, rng);
+            seen.ContainsKey(pick.Code).ShouldBeFalse();
+        }
+    }
+
+    [Fact]
+    public void NextMatch_ReturnsTwoDistinct()
+    {
+        var countries = Make(20);
+        var rng = new Random(3);
+
+        var (left, right) = CountrySelector.NextMatch(
+            countries, new Dictionary<string, int>(), new Dictionary<string, double>(), rng);
+
+        left.Code.ShouldNotBe(right.Code);
+    }
+
+    [Fact]
+    public void NextMatch_FirstCountryIsLeastPlayed()
+    {
+        var countries = Make(20);
+        var counts = countries.ToDictionary(c => c.Code, c => c.Code == "C13" ? 0 : 9);
+        var rng = new Random(5);
+
+        var (left, _) = CountrySelector.NextMatch(
+            countries, counts, new Dictionary<string, double>(), rng);
+
+        left.Code.ShouldBe("C13");
+    }
+}
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.Core.Tests/EloRatingServiceTests.cs
+SIZE: 1.81 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Ranking;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Core.Tests;
+
+public class EloRatingServiceTests
+{
+    [Fact]
+    public void Rate_Winner_GainsLoserLoses()
+    {
+        var votes = new[]
+        {
+            new MatchVote { WinnerCode = "FRA", LoserCode = "DEU", VotedAt = DateTime.UtcNow }
+        };
+
+        var ratings = EloRatingService.Rate(votes);
+
+        ratings["FRA"].ShouldBeGreaterThan(EloRatingService.DefaultRating);
+        ratings["DEU"].ShouldBeLessThan(EloRatingService.DefaultRating);
+    }
+
+    [Fact]
+    public void Rate_IsZeroSum_ForEqualStart()
+    {
+        var votes = new[]
+        {
+            new MatchVote { WinnerCode = "A", LoserCode = "B", VotedAt = DateTime.UtcNow }
+        };
+
+        var ratings = EloRatingService.Rate(votes);
+
+        (ratings["A"] + ratings["B"]).ShouldBe(2 * EloRatingService.DefaultRating, 0.0001);
+    }
+
+    [Fact]
+    public void Rate_ConsistentWinner_EndsAbove()
+    {
+        var now = DateTime.UtcNow;
+        var votes = Enumerable.Range(0, 6)
+            .Select(i => new MatchVote { WinnerCode = "JPN", LoserCode = "KEN", VotedAt = now.AddMinutes(i) })
+            .ToList();
+
+        var ratings = EloRatingService.Rate(votes);
+
+        ratings["JPN"].ShouldBeGreaterThan(ratings["KEN"]);
+    }
+
+    [Fact]
+    public void Rate_ReplaysInChronologicalOrder()
+    {
+        var now = DateTime.UtcNow;
+        var outOfOrder = new[]
+        {
+            new MatchVote { WinnerCode = "X", LoserCode = "Y", VotedAt = now.AddMinutes(2) },
+            new MatchVote { WinnerCode = "Y", LoserCode = "X", VotedAt = now }
+        };
+
+        var ratings = EloRatingService.Rate(outOfOrder);
+
+        ratings.ContainsKey("X").ShouldBeTrue();
+        ratings.ContainsKey("Y").ShouldBeTrue();
     }
 }
 
@@ -3984,6 +5931,183 @@ public class QuestionTypeTests
 
 
 ================================================================================
+FILE: tests/MyDesktopApplication.Core.Tests/SwipeRankingServiceTests.cs
+SIZE: 2.05 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Ranking;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Core.Tests;
+
+public class SwipeRankingServiceTests
+{
+    private static readonly DateTime Now = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public void Rank_LikedCountry_RanksAboveDisliked()
+    {
+        var votes = new[]
+        {
+            new SwipeVote { CountryCode = "FRA", Liked = true, VotedAt = Now },
+            new SwipeVote { CountryCode = "DEU", Liked = false, VotedAt = Now }
+        };
+
+        var ranked = SwipeRankingService.Rank(votes, Now);
+
+        ranked[0].CountryCode.ShouldBe("FRA");
+        ranked[^1].CountryCode.ShouldBe("DEU");
+    }
+
+    [Fact]
+    public void Rank_RecentDislike_OutweighsOldLike()
+    {
+        var votes = new[]
+        {
+            new SwipeVote { CountryCode = "MLI", Liked = true, VotedAt = Now.AddDays(-14) },
+            new SwipeVote { CountryCode = "MLI", Liked = false, VotedAt = Now }
+        };
+
+        var mali = SwipeRankingService.Rank(votes, Now).Single(r => r.CountryCode == "MLI");
+
+        mali.Score.ShouldBeLessThan(0);
+        mali.Likes.ShouldBe(1);
+        mali.Dislikes.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Rank_CountsLikesAndDislikes()
+    {
+        var votes = new[]
+        {
+            new SwipeVote { CountryCode = "JPN", Liked = true, VotedAt = Now },
+            new SwipeVote { CountryCode = "JPN", Liked = true, VotedAt = Now },
+            new SwipeVote { CountryCode = "JPN", Liked = false, VotedAt = Now }
+        };
+
+        var japan = SwipeRankingService.Rank(votes, Now).Single();
+
+        japan.Likes.ShouldBe(2);
+        japan.Dislikes.ShouldBe(1);
+        japan.Score.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void Rank_FutureVote_DoesNotThrowAndIsWeightedFully()
+    {
+        var votes = new[]
+        {
+            new SwipeVote { CountryCode = "BRA", Liked = true, VotedAt = Now.AddDays(1) }
+        };
+
+        var brazil = SwipeRankingService.Rank(votes, Now).Single();
+
+        brazil.Score.ShouldBe(1.0, 0.0001);
+    }
+}
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.Integration.Tests/DataExchangeServiceTests.cs
+SIZE: 3.35 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Infrastructure.Data;
+using MyDesktopApplication.Infrastructure.Services;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Integration.Tests;
+
+public class DataExchangeServiceTests
+{
+    private static DbContextOptions<AppDbContext> Options(string databaseName) =>
+        new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+
+    [Fact]
+    public async Task ExportThenImport_RoundTripsAllData()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var source = Guid.NewGuid().ToString();
+        var destination = Guid.NewGuid().ToString();
+        var now = DateTime.UtcNow;
+
+        await using (var context = new AppDbContext(Options(source)))
+        {
+            context.SwipeVotes.Add(new SwipeVote { UserId = "default", CountryCode = "FRA", Liked = true, VotedAt = now });
+            context.SwipeVotes.Add(new SwipeVote { UserId = "default", CountryCode = "DEU", Liked = false, VotedAt = now.AddMinutes(1) });
+            context.MatchVotes.Add(new MatchVote { UserId = "default", WinnerCode = "FRA", LoserCode = "DEU", VotedAt = now });
+            context.GameStates.Add(new GameState { UserId = "default", CurrentScore = 5, HighScore = 9, BestStreak = 4 });
+            await context.SaveChangesAsync(ct);
+        }
+
+        string json;
+        await using (var context = new AppDbContext(Options(source)))
+        {
+            json = await new DataExchangeService(context).ExportAsync("default", ct);
+        }
+
+        await using (var context = new AppDbContext(Options(destination)))
+        {
+            var result = await new DataExchangeService(context).ImportAsync("default", json, ct);
+            result.SwipeVotes.ShouldBe(2);
+            result.MatchVotes.ShouldBe(1);
+        }
+
+        await using (var verify = new AppDbContext(Options(destination)))
+        {
+            (await verify.SwipeVotes.CountAsync(ct)).ShouldBe(2);
+            (await verify.MatchVotes.CountAsync(ct)).ShouldBe(1);
+            var state = await verify.GameStates.SingleAsync(ct);
+            state.CurrentScore.ShouldBe(5);
+            state.HighScore.ShouldBe(9);
+            state.BestStreak.ShouldBe(4);
+        }
+    }
+
+    [Fact]
+    public async Task Import_ReplacesExistingData()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var database = Guid.NewGuid().ToString();
+
+        await using (var context = new AppDbContext(Options(database)))
+        {
+            context.SwipeVotes.Add(new SwipeVote { UserId = "default", CountryCode = "OLD", Liked = true });
+            await context.SaveChangesAsync(ct);
+        }
+
+        const string json = """
+        {
+          "Version": 1,
+          "UserId": "default",
+          "SwipeVotes": [ { "CountryCode": "NEW", "Liked": false, "VotedAt": "2026-01-01T00:00:00Z" } ],
+          "MatchVotes": []
+        }
+        """;
+
+        await using (var context = new AppDbContext(Options(database)))
+        {
+            await new DataExchangeService(context).ImportAsync("default", json, ct);
+        }
+
+        await using (var verify = new AppDbContext(Options(database)))
+        {
+            var votes = await verify.SwipeVotes.ToListAsync(ct);
+            votes.Count.ShouldBe(1);
+            votes[0].CountryCode.ShouldBe("NEW");
+        }
+    }
+}
+
+
+================================================================================
 FILE: tests/MyDesktopApplication.Integration.Tests/GameStateRepositoryTests.cs
 SIZE: 4.16 KB
 ================================================================================
@@ -4097,6 +6221,60 @@ public class GameStateRepositoryTests
 
 
 ================================================================================
+FILE: tests/MyDesktopApplication.Integration.Tests/MatchVoteRepositoryTests.cs
+SIZE: 1.86 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Infrastructure.Data;
+using MyDesktopApplication.Infrastructure.Repositories;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Integration.Tests;
+
+public class MatchVoteRepositoryTests
+{
+    private static DbContextOptions<AppDbContext> Options(string databaseName) =>
+        new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+
+    [Fact]
+    public async Task AddVoteAsync_PersistsWinnerAndLoser()
+    {
+        await using var context = new AppDbContext(Options(Guid.NewGuid().ToString()));
+        var repository = new MatchVoteRepository(context);
+
+        await repository.AddVoteAsync(
+            new MatchVote { UserId = "default", WinnerCode = "FRA", LoserCode = "DEU" },
+            TestContext.Current.CancellationToken);
+
+        var all = await repository.GetForUserAsync("default", TestContext.Current.CancellationToken);
+        all.Count.ShouldBe(1);
+        all[0].WinnerCode.ShouldBe("FRA");
+        all[0].LoserCode.ShouldBe("DEU");
+    }
+
+    [Fact]
+    public async Task ClearAsync_RemovesAllForUser()
+    {
+        await using var context = new AppDbContext(Options(Guid.NewGuid().ToString()));
+        var repository = new MatchVoteRepository(context);
+
+        await repository.AddVoteAsync(new MatchVote { UserId = "default", WinnerCode = "A", LoserCode = "B" }, TestContext.Current.CancellationToken);
+        await repository.AddVoteAsync(new MatchVote { UserId = "default", WinnerCode = "B", LoserCode = "C" }, TestContext.Current.CancellationToken);
+
+        var removed = await repository.ClearAsync("default", TestContext.Current.CancellationToken);
+
+        removed.ShouldBe(2);
+        (await repository.GetForUserAsync("default", TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+    }
+}
+
+
+================================================================================
 FILE: tests/MyDesktopApplication.Integration.Tests/MyDesktopApplication.Integration.Tests.csproj
 SIZE: 1.01 KB
 ================================================================================
@@ -4123,6 +6301,76 @@ SIZE: 1.01 KB
     <ProjectReference Include="../../src/MyDesktopApplication.Infrastructure/MyDesktopApplication.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.Integration.Tests/SwipeVoteRepositoryTests.cs
+SIZE: 2.67 KB
+================================================================================
+
+using Microsoft.EntityFrameworkCore;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Infrastructure.Data;
+using MyDesktopApplication.Infrastructure.Repositories;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.Integration.Tests;
+
+public class SwipeVoteRepositoryTests
+{
+    private static DbContextOptions<AppDbContext> Options(string databaseName) =>
+        new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+
+    [Fact]
+    public async Task AddVoteAsync_PersistsVote()
+    {
+        await using var context = new AppDbContext(Options(Guid.NewGuid().ToString()));
+        var repository = new SwipeVoteRepository(context);
+
+        await repository.AddVoteAsync(
+            new SwipeVote { UserId = "default", CountryCode = "FRA", Liked = true },
+            TestContext.Current.CancellationToken);
+
+        var all = await repository.GetForUserAsync("default", TestContext.Current.CancellationToken);
+        all.Count.ShouldBe(1);
+        all[0].CountryCode.ShouldBe("FRA");
+        all[0].Liked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_OrdersByVotedAt()
+    {
+        await using var context = new AppDbContext(Options(Guid.NewGuid().ToString()));
+        var repository = new SwipeVoteRepository(context);
+        var now = DateTime.UtcNow;
+
+        await repository.AddVoteAsync(new SwipeVote { UserId = "default", CountryCode = "B", VotedAt = now.AddMinutes(5) }, TestContext.Current.CancellationToken);
+        await repository.AddVoteAsync(new SwipeVote { UserId = "default", CountryCode = "A", VotedAt = now }, TestContext.Current.CancellationToken);
+
+        var all = await repository.GetForUserAsync("default", TestContext.Current.CancellationToken);
+        all[0].CountryCode.ShouldBe("A");
+        all[1].CountryCode.ShouldBe("B");
+    }
+
+    [Fact]
+    public async Task ClearAsync_RemovesOnlyThatUser()
+    {
+        await using var context = new AppDbContext(Options(Guid.NewGuid().ToString()));
+        var repository = new SwipeVoteRepository(context);
+
+        await repository.AddVoteAsync(new SwipeVote { UserId = "default", CountryCode = "A" }, TestContext.Current.CancellationToken);
+        await repository.AddVoteAsync(new SwipeVote { UserId = "other", CountryCode = "B" }, TestContext.Current.CancellationToken);
+
+        var removed = await repository.ClearAsync("default", TestContext.Current.CancellationToken);
+
+        removed.ShouldBe(1);
+        (await repository.GetForUserAsync("default", TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+        (await repository.GetForUserAsync("other", TestContext.Current.CancellationToken)).Count.ShouldBe(1);
+    }
+}
 
 
 ================================================================================
@@ -4200,6 +6448,73 @@ public class CountryQuizViewModelTests
 
 
 ================================================================================
+FILE: tests/MyDesktopApplication.UI.Tests/MatchViewModelTests.cs
+SIZE: 1.79 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.ViewModels;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.UI.Tests;
+
+public class MatchViewModelTests
+{
+    private static IMatchVoteRepository EmptyRepository()
+    {
+        var repo = Substitute.For<IMatchVoteRepository>();
+        repo.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>()));
+        return repo;
+    }
+
+    [Fact]
+    public void NewViewModel_HasTwoDistinctCountries()
+    {
+        var vm = new MatchViewModel();
+        vm.Left.ShouldNotBeNull();
+        vm.Right.ShouldNotBeNull();
+        vm.Left!.Code.ShouldNotBe(vm.Right!.Code);
+    }
+
+    [Fact]
+    public async Task PickLeft_RecordsLeftAsWinner()
+    {
+        var repo = EmptyRepository();
+        var vm = new MatchViewModel(repo);
+        var left = vm.Left;
+        var right = vm.Right;
+
+        await ((IAsyncRelayCommand)vm.PickLeftCommand).ExecuteAsync(null);
+
+        await repo.Received(1).AddVoteAsync(
+            Arg.Is<MatchVote>(v => v.WinnerCode == left!.Code && v.LoserCode == right!.Code),
+            Arg.Any<CancellationToken>());
+        vm.TotalMatches.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task PickRight_RecordsRightAsWinner()
+    {
+        var repo = EmptyRepository();
+        var vm = new MatchViewModel(repo);
+        var left = vm.Left;
+        var right = vm.Right;
+
+        await ((IAsyncRelayCommand)vm.PickRightCommand).ExecuteAsync(null);
+
+        await repo.Received(1).AddVoteAsync(
+            Arg.Is<MatchVote>(v => v.WinnerCode == right!.Code && v.LoserCode == left!.Code),
+            Arg.Any<CancellationToken>());
+    }
+}
+
+
+================================================================================
 FILE: tests/MyDesktopApplication.UI.Tests/MyDesktopApplication.UI.Tests.csproj
 SIZE: .93 KB
 ================================================================================
@@ -4225,5 +6540,226 @@ SIZE: .93 KB
     <ProjectReference Include="../../src/MyDesktopApplication.Shared/MyDesktopApplication.Shared.csproj" />
   </ItemGroup>
 </Project>
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.UI.Tests/RanksViewModelTests.cs
+SIZE: 2.34 KB
+================================================================================
+
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.ViewModels;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.UI.Tests;
+
+public class RanksViewModelTests
+{
+    [Fact]
+    public async Task RefreshAsync_BuildsRowsRankedByPreference()
+    {
+        var now = DateTime.UtcNow;
+        var swipe = Substitute.For<ISwipeVoteRepository>();
+        swipe.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>
+            {
+                new() { CountryCode = "FRA", Liked = true, VotedAt = now },
+                new() { CountryCode = "DEU", Liked = false, VotedAt = now }
+            }));
+
+        var match = Substitute.For<IMatchVoteRepository>();
+        match.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>
+            {
+                new() { WinnerCode = "FRA", LoserCode = "DEU", VotedAt = now }
+            }));
+
+        var vm = new RanksViewModel(swipe, match);
+        await vm.RefreshAsync();
+
+        vm.SwipeRows.Count.ShouldBe(2);
+        vm.SwipeRows[0].Country.Code.ShouldBe("FRA");
+        vm.SwipeEmpty.ShouldBeFalse();
+
+        vm.MatchRows.Count.ShouldBe(2);
+        vm.MatchRows[0].Country.Code.ShouldBe("FRA");
+    }
+
+    [Fact]
+    public async Task RefreshAsync_EmptyWhenNoVotes()
+    {
+        var swipe = Substitute.For<ISwipeVoteRepository>();
+        swipe.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>()));
+        var match = Substitute.For<IMatchVoteRepository>();
+        match.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>()));
+
+        var vm = new RanksViewModel(swipe, match);
+        await vm.RefreshAsync();
+
+        vm.SwipeEmpty.ShouldBeTrue();
+        vm.MatchEmpty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ShowMatchTab_TogglesView()
+    {
+        var vm = new RanksViewModel(null, null);
+        vm.ShowSwipe.ShouldBeTrue();
+
+        vm.ShowMatchTabCommand.Execute(null);
+
+        vm.ShowSwipe.ShouldBeFalse();
+        vm.ShowMatch.ShouldBeTrue();
+    }
+}
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.UI.Tests/SettingsViewModelTests.cs
+SIZE: 2.40 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.Services;
+using MyDesktopApplication.Shared.ViewModels;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.UI.Tests;
+
+public class SettingsViewModelTests
+{
+    [Fact]
+    public void ToggleSound_FlipsSharedSetting()
+    {
+        var settings = new FeedbackSettings();
+        var vm = new SettingsViewModel(null, null, null, null, null, settings);
+
+        vm.SoundEnabled.ShouldBeTrue();
+        vm.ToggleSoundCommand.Execute(null);
+
+        vm.SoundEnabled.ShouldBeFalse();
+        settings.Enabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ConfirmReset_ClearsRepositoriesAndRaisesDataChanged()
+    {
+        var game = Substitute.For<IGameStateRepository>();
+        game.GetOrCreateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new GameState { UserId = "default" }));
+        var swipe = Substitute.For<ISwipeVoteRepository>();
+        swipe.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>()));
+        var match = Substitute.For<IMatchVoteRepository>();
+        match.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>()));
+
+        var vm = new SettingsViewModel(game, swipe, match, null);
+        var raised = false;
+        vm.DataChanged += (_, _) => raised = true;
+        vm.RequestResetCommand.Execute(null);
+        vm.IsResetConfirmationVisible.ShouldBeTrue();
+
+        await ((IAsyncRelayCommand)vm.ConfirmResetCommand).ExecuteAsync(null);
+
+        await swipe.Received(1).ClearAsync("default", Arg.Any<CancellationToken>());
+        await match.Received(1).ClearAsync("default", Arg.Any<CancellationToken>());
+        raised.ShouldBeTrue();
+        vm.IsResetConfirmationVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void BeginImport_ShowsConfirmation()
+    {
+        var vm = new SettingsViewModel(null, null, null, null);
+        vm.BeginImport("{}");
+        vm.IsImportConfirmationVisible.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void CanExchange_FalseWithoutService()
+    {
+        var vm = new SettingsViewModel(null, null, null, null);
+        vm.CanExchange.ShouldBeFalse();
+    }
+}
+
+
+================================================================================
+FILE: tests/MyDesktopApplication.UI.Tests/SwipeViewModelTests.cs
+SIZE: 1.73 KB
+================================================================================
+
+using CommunityToolkit.Mvvm.Input;
+using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.ViewModels;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace MyDesktopApplication.UI.Tests;
+
+public class SwipeViewModelTests
+{
+    private static ISwipeVoteRepository EmptyRepository()
+    {
+        var repo = Substitute.For<ISwipeVoteRepository>();
+        repo.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>()));
+        return repo;
+    }
+
+    [Fact]
+    public void NewViewModel_HasCurrentCountry()
+    {
+        var vm = new SwipeViewModel();
+        vm.Current.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Like_RecordsLikedVote_AndAdvances()
+    {
+        var repo = EmptyRepository();
+        var vm = new SwipeViewModel(repo);
+        var first = vm.Current;
+
+        await ((IAsyncRelayCommand)vm.LikeCommand).ExecuteAsync(null);
+
+        await repo.Received(1).AddVoteAsync(
+            Arg.Is<SwipeVote>(v => v.CountryCode == first!.Code && v.Liked),
+            Arg.Any<CancellationToken>());
+        vm.TotalSwipes.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Dislike_RecordsDislikedVote()
+    {
+        var repo = EmptyRepository();
+        var vm = new SwipeViewModel(repo);
+
+        await ((IAsyncRelayCommand)vm.DislikeCommand).ExecuteAsync(null);
+
+        await repo.Received(1).AddVoteAsync(
+            Arg.Is<SwipeVote>(v => !v.Liked),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void CurrentSummary_ReflectsCurrentCountry()
+    {
+        var vm = new SwipeViewModel();
+        vm.CurrentSummary.ShouldContain(vm.Current!.Name);
+    }
+}
 
 
