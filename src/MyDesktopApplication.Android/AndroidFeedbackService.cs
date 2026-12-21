@@ -43,7 +43,9 @@ public sealed class AndroidFeedbackService : IFeedbackService
         Vibrate(cue switch
         {
             FeedbackCue.Incorrect => 40,
+            FeedbackCue.Dislike => 35,
             FeedbackCue.Correct => 25,
+            FeedbackCue.Like => 20,
             _ => 15
         });
     }

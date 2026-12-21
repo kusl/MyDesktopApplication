@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.action">
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="16,12" HorizontalAlignment="Center" MaxWidth="560">
+
+                <TextBlock Text="Data &amp; settings" FontSize="20" FontWeight="Bold" Foreground="White"/>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Stored activity" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal" Spacing="18">
+                            <TextBlock Text="{Binding SwipeCount, StringFormat='Swipes: {0}'}"
+                                       FontSize="13" Foreground="#94a3b8"/>
+                            <TextBlock Text="{Binding MatchCount, StringFormat='Matchups: {0}'}"
+                                       FontSize="13" Foreground="#94a3b8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Feedback" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <Button Classes="action" Command="{Binding ToggleSoundCommand}"
+                                Background="#334155" Foreground="White">
+                            <Panel>
+                                <TextBlock Text="&#x1F50A; Sound and haptics on" IsVisible="{Binding SoundEnabled}"/>
+                                <TextBlock Text="&#x1F507; Sound and haptics off" IsVisible="{Binding !SoundEnabled}"/>
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Backup" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Export saves your quiz, swipe and match history to a file. Import replaces everything on this device with a saved file."
+                                   FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"/>
+                        <Button Name="ExportButton" Classes="action" Click="OnExportClick"
+                                IsEnabled="{Binding CanExchange}"
+                                Background="#334155" Foreground="White" Content="Export data to a file"/>
+                        <Button Name="ImportButton" Classes="action" Click="OnImportClick"
+                                IsEnabled="{Binding CanExchange}"
+                                Background="#334155" Foreground="White" Content="Import data from a file"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1e293b" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Reset" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Clears all swipe and match history and resets quiz progress."
+                                   FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"/>
+                        <Button Classes="action" Command="{Binding RequestResetCommand}"
+                                Background="#7f1d1d" Foreground="White" Content="Reset all data"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="#22c55e"
+                           TextWrapping="Wrap" IsVisible="{Binding HasStatus}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border IsVisible="{Binding IsResetConfirmationVisible}" Background="#CC000000">
+            <Border Background="#1e293b" CornerRadius="16" Padding="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="280" MaxWidth="360" BorderBrush="#334155" BorderThickness="1" Margin="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Reset all data?" FontSize="20" FontWeight="Bold"
+                               Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="This permanently clears your swipe and match history and resets quiz progress. This cannot be undone."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Content="Cancel" Command="{Binding CancelResetCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#475569" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                        <Button Grid.Column="2" Content="Yes, reset" Command="{Binding ConfirmResetCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#dc2626" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <Border IsVisible="{Binding IsImportConfirmationVisible}" Background="#CC000000">
+            <Border Background="#1e293b" CornerRadius="16" Padding="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="280" MaxWidth="360" BorderBrush="#334155" BorderThickness="1" Margin="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Import and replace?" FontSize="20" FontWeight="Bold"
+                               Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="Importing replaces all current data on this device with the file you chose."
+                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Content="Cancel" Command="{Binding CancelImportCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#475569" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                        <Button Grid.Column="2" Content="Replace" Command="{Binding ConfirmImportCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="44"
+                                Background="#3b82f6" Foreground="White"
+                                HorizontalContentAlignment="Center" CornerRadius="8"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

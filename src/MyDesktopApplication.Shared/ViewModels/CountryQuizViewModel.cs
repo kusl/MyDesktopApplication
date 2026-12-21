@@ -4,14 +4,16 @@ using CommunityToolkit.Mvvm.Input;
 using MyDesktopApplication.Core.Entities;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Shared.Data;
+using MyDesktopApplication.Shared.Services;
 
 namespace MyDesktopApplication.Shared.ViewModels;
 
-public partial class CountryQuizViewModel : ObservableObject
+public partial class CountryQuizViewModel : PageViewModel
 {
     private readonly IGameStateRepository? _gameStateRepository;
     private readonly IGameTelemetry? _telemetry;
     private readonly IFeedbackService? _feedback;
+    private readonly FeedbackSettings _feedbackSettings;
     private readonly Random _random = new();
     private readonly List<Country> _countries;
     private GameState _gameState = new();
@@ -40,7 +42,17 @@ public partial class CountryQuizViewModel : ObservableObject
 
     [ObservableProperty] private bool _isResetConfirmationVisible;
 
-    [ObservableProperty] private bool _soundEnabled = true;
+    public bool SoundEnabled
+    {
+        get => _feedbackSettings.Enabled;
+        set
+        {
+            if (_feedbackSettings.Enabled == value)
+                return;
+            _feedbackSettings.Enabled = value;
+            OnPropertyChanged();
+        }
+    }
 
     public bool IsCountry1Correct => HasAnswered && SelectedCountry == 1 && IsCorrectAnswer;
     public bool IsCountry1Wrong => HasAnswered && SelectedCountry == 1 && !IsCorrectAnswer;
@@ -57,21 +69,23 @@ public partial class CountryQuizViewModel : ObservableObject
     public ObservableCollection<QuestionType> QuestionTypes { get; } =
         new(Enum.GetValues<QuestionType>());
 
-    public CountryQuizViewModel() : this(null, null) { }
+    public CountryQuizViewModel() : this(null) { }
 
     public CountryQuizViewModel(
         IGameStateRepository? gameStateRepository,
         IGameTelemetry? telemetry = null,
-        IFeedbackService? feedback = null)
+        IFeedbackService? feedback = null,
+        FeedbackSettings? feedbackSettings = null)
     {
         _gameStateRepository = gameStateRepository;
         _telemetry = telemetry;
         _feedback = feedback;
+        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
         _countries = [.. CountryData.GetAllCountries()];
         GenerateNewQuestion();
     }
 
-    public async Task InitializeAsync()
+    public override async Task InitializeAsync()
     {
         if (_gameStateRepository != null)
         {
@@ -79,6 +93,15 @@ public partial class CountryQuizViewModel : ObservableObject
             SyncScoresFromGameState();
         }
         GenerateNewQuestion();
+    }
+
+    public async Task ReloadStateAsync()
+    {
+        if (_gameStateRepository != null)
+        {
+            _gameState = await _gameStateRepository.GetOrCreateAsync("default");
+            SyncScoresFromGameState();
+        }
     }
 
     public void OnButtonPressed() => Play(FeedbackCue.Tap);

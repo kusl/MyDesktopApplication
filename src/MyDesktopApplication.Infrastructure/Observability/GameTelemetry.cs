@@ -9,6 +9,8 @@ public sealed class GameTelemetry : IGameTelemetry
     private readonly Counter<long> _questions;
     private readonly Counter<long> _answers;
     private readonly Counter<long> _resets;
+    private readonly Counter<long> _swipes;
+    private readonly Counter<long> _matches;
 
     public GameTelemetry()
     {
@@ -25,7 +27,17 @@ public sealed class GameTelemetry : IGameTelemetry
         _resets = AppTelemetry.Meter.CreateCounter<long>(
             "countryquiz.games_reset",
             unit: "{reset}",
-            description: "Number of times the game was reset.");
+            description: "Number of times data was reset.");
+
+        _swipes = AppTelemetry.Meter.CreateCounter<long>(
+            "countryquiz.swipes_recorded",
+            unit: "{swipe}",
+            description: "Number of swipe votes recorded.");
+
+        _matches = AppTelemetry.Meter.CreateCounter<long>(
+            "countryquiz.matches_recorded",
+            unit: "{match}",
+            description: "Number of head-to-head matchups recorded.");
     }
 
     public void RecordQuestionGenerated(QuestionType questionType)
@@ -44,5 +56,15 @@ public sealed class GameTelemetry : IGameTelemetry
     public void RecordGameReset()
     {
         _resets.Add(1);
+    }
+
+    public void RecordSwipe(bool liked)
+    {
+        _swipes.Add(1, new KeyValuePair<string, object?>("liked", liked));
+    }
+
+    public void RecordMatch()
+    {
+        _matches.Add(1);
     }
 }

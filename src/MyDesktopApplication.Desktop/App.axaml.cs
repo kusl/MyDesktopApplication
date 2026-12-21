@@ -34,8 +34,8 @@ public partial class App : Avalonia.Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var vm = _services.GetRequiredService<CountryQuizViewModel>();
-            desktop.MainWindow = new MainWindow { DataContext = vm };
+            var shell = _services.GetRequiredService<ShellViewModel>();
+            desktop.MainWindow = new MainWindow { DataContext = shell };
         }
 
         base.OnFrameworkInitializationCompleted();

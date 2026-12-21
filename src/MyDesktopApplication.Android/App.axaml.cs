@@ -40,7 +40,7 @@ public partial class App : Avalonia.Application
         using (var scope = serviceProvider.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            dbContext.Database.EnsureCreated();
+            AppDbInitializer.Initialize(dbContext);
         }
 
         if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
@@ -53,9 +53,9 @@ public partial class App : Avalonia.Application
 
     private static Control CreateMainView()
     {
-        var viewModel = Services!.GetRequiredService<CountryQuizViewModel>();
-        var view = new MainView { DataContext = viewModel };
-        _ = viewModel.InitializeAsync();
+        var shell = Services!.GetRequiredService<ShellViewModel>();
+        var view = new MainView { DataContext = shell };
+        _ = shell.InitializeAsync();
         return view;
     }
 }

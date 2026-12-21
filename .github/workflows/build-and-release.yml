@@ -63,10 +63,58 @@ jobs:
       - name: Test
         run: dotnet test --test-modules "tests/*/bin/Release/net11.0/*.Tests.dll"
 
-  build-desktop:
+  prepare-release:
     needs: build-and-test
     if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create or reuse release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          N=${{ github.run_number }}
+          TAG="v1.0.$N"
+          {
+            echo "## MyDesktopApplication v1.0.$N"
+            echo
+            echo "Each platform is built and uploaded independently. If a platform's runner was"
+            echo "unavailable or timed out, the remaining platforms are still released in full here."
+            echo
+            echo "| Platform | Architectures |"
+            echo "|----------|---------------|"
+            echo "| Windows | x64, ARM64 |"
+            echo "| Linux | x64, ARM64 |"
+            echo "| macOS | x64 (Intel), ARM64 (Apple Silicon) |"
+            echo "| Android 7.0+ | APK |"
+            echo
+            echo "### Android (Obtainium)"
+            echo
+            echo "Point Obtainium at this repository's releases. The APK version code is the CI run number."
+          } > release-notes.md
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release-notes.md --draft=false --prerelease=false
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Release v1.0.$N" \
+              --notes-file release-notes.md \
+              --latest
+          fi
+
+  release-desktop:
+    needs: [build-and-test, prepare-release]
+    if: github.event_name == 'push'
     timeout-minutes: 30
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -121,21 +169,22 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path ./publish/* -DestinationPath ./MyDesktopApplication-${{ matrix.rid }}.zip
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.rid }}
-          path: |
-            ./MyDesktopApplication-${{ matrix.rid }}.tar.gz
-            ./MyDesktopApplication-${{ matrix.rid }}.zip
-          if-no-files-found: error
-          retention-days: 7
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release upload "v1.0.${{ github.run_number }}" \
+            MyDesktopApplication-${{ matrix.rid }}.* \
+            --clobber --repo "$GITHUB_REPOSITORY"
 
-  build-android:
-    needs: build-and-test
+  release-android:
+    needs: [build-and-test, prepare-release]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -211,78 +260,11 @@ jobs:
           cp "$APK_PATH" "./MyDesktopApplication-android-${{ github.run_number }}.apk"
           ls -la "./MyDesktopApplication-android-${{ github.run_number }}.apk"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: android
-          path: ./MyDesktopApplication-android-${{ github.run_number }}.apk
-          if-no-files-found: error
-          retention-days: 7
-
-  create-release:
-    needs: [build-and-test, build-desktop, build-android]
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.build-and-test.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          path: ./artifacts
-
-      - name: Prepare release
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          N=${{ github.run_number }}
-          mkdir -p release
-          if [[ -d artifacts ]]; then
-            find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.apk' \) -exec cp {} release/ \;
-          fi
-
-          if [[ -z "$(ls -A release 2>/dev/null)" ]]; then
-            echo "::error::No platform built successfully; nothing to release"
-            exit 1
-          fi
-
-          files=(win-x64.zip win-arm64.zip linux-x64.tar.gz linux-arm64.tar.gz osx-x64.tar.gz osx-arm64.tar.gz "android-$N.apk")
-          labels=("Windows x64" "Windows ARM64" "Linux x64" "Linux ARM64" "macOS x64 (Intel)" "macOS ARM64 (Apple Silicon)" "Android")
-          rows=""
-          for i in "${!files[@]}"; do
-            file="MyDesktopApplication-${files[$i]}"
-            if [[ -f "release/$file" ]]; then
-              rows+="| ${labels[$i]} | \`$file\` |"$'\n'
-            else
-              echo "::warning::${labels[$i]} was not built; releasing the platforms that were"
-            fi
-          done
-
-          {
-            echo "## MyDesktopApplication v1.0.$N"
-            echo
-            echo "| Platform | File |"
-            echo "|----------|------|"
-            printf '%s' "$rows"
-            echo
-            echo "### Android (Obtainium)"
-            echo
-            echo "Point Obtainium at this repository's releases. The APK version code is the CI run number."
-          } > release-notes.md
-
-          cat release-notes.md
-          ls -la release
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Release v1.0.${{ github.run_number }}
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-          body_path: release-notes.md
-          files: ./release/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          gh release upload "v1.0.${{ github.run_number }}" \
+            "MyDesktopApplication-android-${{ github.run_number }}.apk" \
+            --clobber --repo "$GITHUB_REPOSITORY"

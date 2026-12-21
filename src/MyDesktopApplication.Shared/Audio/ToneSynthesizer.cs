@@ -10,6 +10,8 @@ public static class ToneSynthesizer
     {
         FeedbackCue.Correct => CreateWav([(660, 70), (990, 110)], 0.45),
         FeedbackCue.Incorrect => CreateWav([(220, 200)], 0.45),
+        FeedbackCue.Like => CreateWav([(720, 55), (1040, 95)], 0.42),
+        FeedbackCue.Dislike => CreateWav([(300, 130)], 0.42),
         _ => CreateWav([(880, 45)], 0.35)
     };
 

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             x:Class="MyDesktopApplication.Shared.Views.MatchView"
+             x:DataType="vm:MatchViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.matchcard">
+            <Setter Property="Background" Value="#1e293b"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.matchcard:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.96)"/>
+        </Style>
+        <Style Selector="Button.matchcard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#243247"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16,12" HorizontalAlignment="Center" MaxWidth="620">
+
+        <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
+            <TextBlock Text="Head to head" FontSize="20" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="{Binding CountText}" FontSize="13" Foreground="#94a3b8"/>
+            <TextBlock Text="Tap the country you prefer." FontSize="14" Foreground="#e2e8f0" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" VerticalAlignment="Stretch">
+            <Button Grid.Column="0" Classes="matchcard" Command="{Binding PickLeftCommand}">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Left.Flag}" FontSize="64" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Left.Name}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Left.Continent}" FontSize="12" Foreground="#60a5fa"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <TextBlock Grid.Column="1" Text="VS" FontSize="16" FontWeight="Bold"
+                       Foreground="#475569" VerticalAlignment="Center" Margin="10,0"/>
+
+            <Button Grid.Column="2" Classes="matchcard" Command="{Binding PickRightCommand}">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Right.Flag}" FontSize="64" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Right.Name}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Right.Continent}" FontSize="12" Foreground="#60a5fa"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="Pairings favour close matchups and countries you have rated least."
+                   FontSize="11" Foreground="#64748b" TextAlignment="Center" TextWrapping="Wrap"
+                   Margin="0,12,0,0"/>
+    </Grid>
+</UserControl>

@@ -7,4 +7,6 @@ public interface IGameTelemetry
     void RecordQuestionGenerated(QuestionType questionType);
     void RecordAnswer(bool isCorrect, QuestionType questionType);
     void RecordGameReset();
+    void RecordSwipe(bool liked);
+    void RecordMatch();
 }

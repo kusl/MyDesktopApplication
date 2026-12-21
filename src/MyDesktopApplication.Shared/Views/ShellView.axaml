@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:views="using:MyDesktopApplication.Shared.Views"
+             x:Class="MyDesktopApplication.Shared.Views.ShellView"
+             x:DataType="vm:ShellViewModel"
+             Background="#0f172a">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:CountryQuizViewModel">
+            <views:QuizView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:SwipeViewModel">
+            <views:SwipeView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:MatchViewModel">
+            <views:MatchView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:RanksViewModel">
+            <views:RanksView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel">
+            <views:SettingsView/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="2,6"/>
+            <Setter Property="MinHeight" Value="54"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#94a3b8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1f2937"/>
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Foreground" Value="#60a5fa"/>
+        </Style>
+        <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1e293b"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="*,Auto">
+        <ContentControl Grid.Row="0" Content="{Binding CurrentPage}"/>
+
+        <Border Grid.Row="1" Background="#111827" BorderBrush="#1f2937" BorderThickness="0,1,0,0" Padding="6,4">
+            <Grid ColumnDefinitions="*,*,*,*,*">
+                <Button Grid.Column="0" Classes="nav" Classes.active="{Binding IsQuiz}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Quiz">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F9E0;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Quiz" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="nav" Classes.active="{Binding IsSwipe}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Swipe">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F44D;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Swipe" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="nav" Classes.active="{Binding IsMatch}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Match">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x2694;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Match" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="3" Classes="nav" Classes.active="{Binding IsRanks}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Ranks">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x1F3C6;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Ranks" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="4" Classes="nav" Classes.active="{Binding IsSettings}"
+                        Command="{Binding NavigateCommand}" CommandParameter="Settings">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="&#x2699;" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Data" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -4,7 +4,9 @@ public enum FeedbackCue
 {
     Tap,
     Correct,
-    Incorrect
+    Incorrect,
+    Like,
+    Dislike
 }
 
 public interface IFeedbackService
