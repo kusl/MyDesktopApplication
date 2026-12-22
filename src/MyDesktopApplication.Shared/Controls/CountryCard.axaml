@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:conv="using:MyDesktopApplication.Shared.Converters"
+             xmlns:controls="using:MyDesktopApplication.Shared.Controls"
+             x:Class="MyDesktopApplication.Shared.Controls.CountryCard">
+
+    <UserControl.Resources>
+        <conv:ContinentBrushConverter x:Key="ContinentBrush"/>
+        <conv:CountryFactsConverter x:Key="CountryFacts"/>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <Border CornerRadius="25,25,0,0" ClipToBounds="True"
+                Background="{Binding $parent[controls:CountryCard].Country.Continent, Converter={StaticResource ContinentBrush}, ConverterParameter=Hero}">
+            <Panel>
+                <controls:MeridianBackdrop Stroke="{StaticResource AtlasMeridian}" CenterX="0.82" CenterY="0.9" Radius="0.62"/>
+                <StackPanel VerticalAlignment="Center" Margin="20,8" Spacing="2">
+                    <TextBlock FontSize="76" HorizontalAlignment="Center"
+                               Text="{Binding $parent[controls:CountryCard].Country.Flag}"/>
+                    <TextBlock Classes="title" FontSize="30" TextAlignment="Center" TextWrapping="Wrap"
+                               MaxLines="2" TextTrimming="CharacterEllipsis"
+                               Text="{Binding $parent[controls:CountryCard].Country.Name}"/>
+                    <TextBlock Classes="body" TextAlignment="Center"
+                               Text="{Binding $parent[controls:CountryCard].Country.Continent}"/>
+                </StackPanel>
+            </Panel>
+        </Border>
+
+        <ItemsControl Grid.Row="1" Margin="22,14,22,18"
+                      ItemsSource="{Binding $parent[controls:CountryCard].Country, Converter={StaticResource CountryFacts}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CountryFact">
+                    <StackPanel Margin="0,3">
+                        <TextBlock Classes="caption" Text="{Binding Label}"/>
+                        <TextBlock Classes="body" FontWeight="SemiBold" TextWrapping="NoWrap" Text="{Binding Value}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>

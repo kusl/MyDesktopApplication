@@ -1,9 +1,5 @@
 namespace MyDesktopApplication.Core.Entities;
 
-/// <summary>
-/// Stores game state for the Country Quiz game.
-/// Inherits from EntityBase to work with IRepository T constraint.
-/// </summary>
 public class GameState : EntityBase
 {
     public string UserId { get; set; } = "default";
@@ -13,15 +9,13 @@ public class GameState : EntityBase
     public int BestStreak { get; set; }
     public int TotalCorrect { get; set; }
     public int TotalAnswered { get; set; }
+    public int LegacyCorrect { get; set; }
+    public int LegacyAnswered { get; set; }
     public QuestionType? SelectedQuestionType { get; set; }
 
-    // Calculated properties
     public double Accuracy => TotalAnswered > 0 ? (double)TotalCorrect / TotalAnswered : 0;
     public double AccuracyPercentage => Accuracy * 100;
 
-    /// <summary>
-    /// Records an answer and updates scores accordingly.
-    /// </summary>
     public void RecordAnswer(bool isCorrect)
     {
         TotalAnswered++;
@@ -30,24 +24,49 @@ public class GameState : EntityBase
             TotalCorrect++;
             CurrentScore++;
             CurrentStreak++;
-            if (CurrentScore > HighScore) HighScore = CurrentScore;
-            if (CurrentStreak > BestStreak) BestStreak = CurrentStreak;
+            HighScore = Math.Max(HighScore, CurrentScore);
+            BestStreak = Math.Max(BestStreak, CurrentStreak);
         }
         else
         {
             CurrentStreak = 0;
         }
-        UpdatedAt = DateTime.UtcNow;
+
+        UpdatedAt = DateTimeOffset.UtcNow;
     }
 
-    /// <summary>
-    /// Resets current game but preserves high scores.
-    /// </summary>
     public void Reset()
     {
         CurrentScore = 0;
         CurrentStreak = 0;
-        // Note: HighScore and BestStreak are preserved
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    public void Clear()
+    {
+        Reset();
+        HighScore = 0;
+        BestStreak = 0;
+        TotalCorrect = 0;
+        TotalAnswered = 0;
+        LegacyCorrect = 0;
+        LegacyAnswered = 0;
+    }
+
+    public GameState Clone() => (GameState)MemberwiseClone();
+
+    public void CopyFrom(GameState other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        CurrentScore = other.CurrentScore;
+        HighScore = other.HighScore;
+        CurrentStreak = other.CurrentStreak;
+        BestStreak = other.BestStreak;
+        TotalCorrect = other.TotalCorrect;
+        TotalAnswered = other.TotalAnswered;
+        LegacyCorrect = other.LegacyCorrect;
+        LegacyAnswered = other.LegacyAnswered;
+        SelectedQuestionType = other.SelectedQuestionType;
+        UpdatedAt = other.UpdatedAt;
     }
 }

@@ -10,110 +10,109 @@ namespace MyDesktopApplication.Shared.ViewModels;
 
 public partial class SwipeViewModel : PageViewModel
 {
-    private const string UserId = "default";
-
     private readonly ISwipeVoteRepository? _repository;
+    private readonly IActionRecorder? _recorder;
     private readonly IGameTelemetry? _telemetry;
-    private readonly IFeedbackService? _feedback;
-    private readonly FeedbackSettings _feedbackSettings;
+    private readonly IContextSnapshotProvider? _contexts;
+    private readonly FeedbackPlayer _feedback;
     private readonly Random _random = new();
-    private readonly IReadOnlyList<Country> _countries;
-    private readonly Dictionary<string, DateTime> _lastSeen = new();
+    private readonly IReadOnlyList<Country> _countries = CountryData.GetAllCountries();
+    private readonly Dictionary<string, DateTimeOffset> _lastSeen = [];
 
-    [ObservableProperty] private Country? _current;
-    [ObservableProperty] private int _totalSwipes;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentSummary))]
+    private Country? _current;
 
-    public string CountText => TotalSwipes == 1 ? "1 swipe" : $"{TotalSwipes} swipes";
-    public string CurrentSummary => Current?.GetSummary() ?? string.Empty;
+    [ObservableProperty] private Country? _next;
 
-    public SwipeViewModel() : this(null) { }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CountText))]
+    private int _totalSwipes;
+
+    public SwipeViewModel() : this(null)
+    {
+    }
 
     public SwipeViewModel(
         ISwipeVoteRepository? repository,
+        IActionRecorder? recorder = null,
         IGameTelemetry? telemetry = null,
-        IFeedbackService? feedback = null,
-        FeedbackSettings? feedbackSettings = null)
+        IContextSnapshotProvider? contexts = null,
+        AppPreferences? preferences = null,
+        FeedbackPlayer? feedback = null)
     {
         _repository = repository;
+        _recorder = recorder;
         _telemetry = telemetry;
-        _feedback = feedback;
-        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
-        _countries = [.. CountryData.GetAllCountries()];
-        PickNext();
+        _contexts = contexts;
+        Preferences = preferences ?? new AppPreferences();
+        _feedback = feedback ?? new FeedbackPlayer(Preferences);
+        DealBoth();
     }
 
+    public AppPreferences Preferences { get; }
+    public string CountText => TotalSwipes == 1 ? "1 swipe" : $"{TotalSwipes:N0} swipes";
+    public string CurrentSummary => Current?.GetSummary() ?? string.Empty;
+
     public override Task InitializeAsync() => ReloadAsync();
+
+    public override Task ActivateAsync()
+    {
+        _contexts?.Prefetch();
+        return Task.CompletedTask;
+    }
 
     public async Task ReloadAsync()
     {
         _lastSeen.Clear();
-        TotalSwipes = 0;
+        var total = 0;
         if (_repository is not null)
         {
-            var votes = await _repository.GetForUserAsync(UserId);
-            TotalSwipes = votes.Count;
+            var votes = await Task.Run(() => _repository.GetForUserAsync(UserId));
+            total = votes.Count;
             foreach (var vote in votes)
                 _lastSeen[vote.CountryCode] = vote.VotedAt;
         }
-        PickNext();
+
+        TotalSwipes = total;
+        DealBoth();
     }
 
     [RelayCommand]
-    private Task Like() => VoteAsync(true);
+    private void Like() => Vote(liked: true);
 
     [RelayCommand]
-    private Task Dislike() => VoteAsync(false);
+    private void Dislike() => Vote(liked: false);
 
-    private async Task VoteAsync(bool liked)
+    private void Vote(bool liked)
     {
-        var country = Current;
-        if (country is null)
+        if (Current is not { } country)
             return;
 
-        Play(liked ? FeedbackCue.Like : FeedbackCue.Dislike);
+        _feedback.Play(liked ? FeedbackCue.Like : FeedbackCue.Dislike);
 
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
         _lastSeen[country.Code] = now;
         TotalSwipes++;
         _telemetry?.RecordSwipe(liked);
-
-        if (_repository is not null)
+        _recorder?.Record(new SwipeVote
         {
-            try
-            {
-                await _repository.AddVoteAsync(new SwipeVote
-                {
-                    UserId = UserId,
-                    CountryCode = country.Code,
-                    Liked = liked,
-                    VotedAt = now
-                });
-            }
-            catch
-            {
-            }
-        }
+            UserId = UserId,
+            CountryCode = country.Code,
+            Liked = liked,
+            VotedAt = now
+        });
 
-        PickNext(country.Code);
+        Current = Next;
+        Next = Deal(Current?.Code);
     }
 
-    private void PickNext(string? exclude = null)
+    private void DealBoth()
     {
-        if (_countries.Count == 0)
-        {
-            Current = null;
-            return;
-        }
-        Current = CountrySelector.NextSwipe(_countries, _lastSeen, _random, exclude);
+        Current = Deal(null);
+        Next = Deal(Current?.Code);
     }
 
-    partial void OnTotalSwipesChanged(int value) => OnPropertyChanged(nameof(CountText));
-
-    partial void OnCurrentChanged(Country? value) => OnPropertyChanged(nameof(CurrentSummary));
-
-    private void Play(FeedbackCue cue)
-    {
-        if (_feedbackSettings.Enabled)
-            _feedback?.Play(cue);
-    }
+    private Country? Deal(string? exclude)
+        => _countries.Count == 0 ? null : CountrySelector.NextSwipe(_countries, _lastSeen, _random, exclude);
 }

@@ -12,7 +12,7 @@ public class EloRatingServiceTests
     {
         var votes = new[]
         {
-            new MatchVote { WinnerCode = "FRA", LoserCode = "DEU", VotedAt = DateTime.UtcNow }
+            new MatchVote { WinnerCode = "FRA", LoserCode = "DEU", VotedAt = DateTimeOffset.UtcNow }
         };
 
         var ratings = EloRatingService.Rate(votes);
@@ -26,7 +26,7 @@ public class EloRatingServiceTests
     {
         var votes = new[]
         {
-            new MatchVote { WinnerCode = "A", LoserCode = "B", VotedAt = DateTime.UtcNow }
+            new MatchVote { WinnerCode = "A", LoserCode = "B", VotedAt = DateTimeOffset.UtcNow }
         };
 
         var ratings = EloRatingService.Rate(votes);
@@ -37,7 +37,7 @@ public class EloRatingServiceTests
     [Fact]
     public void Rate_ConsistentWinner_EndsAbove()
     {
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
         var votes = Enumerable.Range(0, 6)
             .Select(i => new MatchVote { WinnerCode = "JPN", LoserCode = "KEN", VotedAt = now.AddMinutes(i) })
             .ToList();
@@ -50,7 +50,7 @@ public class EloRatingServiceTests
     [Fact]
     public void Rate_ReplaysInChronologicalOrder()
     {
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
         var outOfOrder = new[]
         {
             new MatchVote { WinnerCode = "X", LoserCode = "Y", VotedAt = now.AddMinutes(2) },

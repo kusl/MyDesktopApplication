@@ -8,7 +8,7 @@ public static class SwipeRankingService
 {
     public const double HalfLifeDays = 7.0;
 
-    public static IReadOnlyList<SwipeRanking> Rank(IEnumerable<SwipeVote> votes, DateTime now)
+    public static IReadOnlyList<SwipeRanking> Rank(IEnumerable<SwipeVote> votes, DateTimeOffset now)
     {
         var scores = new Dictionary<string, double>();
         var likes = new Dictionary<string, int>();

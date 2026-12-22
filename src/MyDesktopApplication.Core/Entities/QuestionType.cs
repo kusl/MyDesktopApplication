@@ -1,8 +1,5 @@
 namespace MyDesktopApplication.Core.Entities;
 
-/// <summary>
-/// Types of comparison questions in the country quiz.
-/// </summary>
 public enum QuestionType
 {
     Population,
@@ -15,14 +12,10 @@ public enum QuestionType
     LifeExpectancy
 }
 
-/// <summary>
-/// Extension methods for QuestionType enum.
-/// </summary>
 public static class QuestionTypeExtensions
 {
-    /// <summary>
-    /// Gets a human-readable label for the question type.
-    /// </summary>
+    private const double DollarsPerGdpUnit = 1_000_000;
+
     public static string GetLabel(this QuestionType type) => type switch
     {
         QuestionType.Population => "Population",
@@ -36,9 +29,19 @@ public static class QuestionTypeExtensions
         _ => type.ToString()
     };
 
-    /// <summary>
-    /// Gets a grammatically correct question for the given question type.
-    /// </summary>
+    public static string GetShortLabel(this QuestionType type) => type switch
+    {
+        QuestionType.Population => "Population",
+        QuestionType.Area => "Area",
+        QuestionType.Gdp => "GDP",
+        QuestionType.GdpPerCapita => "GDP per person",
+        QuestionType.Density => "Density",
+        QuestionType.Literacy => "Literacy",
+        QuestionType.Hdi => "HDI",
+        QuestionType.LifeExpectancy => "Life expectancy",
+        _ => type.ToString()
+    };
+
     public static string GetQuestion(this QuestionType type) => type switch
     {
         QuestionType.Population => "Which country has a larger population?",
@@ -52,15 +55,11 @@ public static class QuestionTypeExtensions
         _ => "Which country ranks higher?"
     };
 
-    /// <summary>
-    /// Gets the numeric value for a country based on the question type.
-    /// Returns null if data is not available.
-    /// </summary>
     public static double? GetValue(this QuestionType type, Country country) => type switch
     {
         QuestionType.Population => country.Population,
         QuestionType.Area => country.Area,
-        QuestionType.Gdp => country.GdpTotal,
+        QuestionType.Gdp => country.GdpTotal * DollarsPerGdpUnit,
         QuestionType.GdpPerCapita => country.GdpPerCapita,
         QuestionType.Density => country.PopulationDensity,
         QuestionType.Literacy => country.LiteracyRate,
@@ -69,10 +68,6 @@ public static class QuestionTypeExtensions
         _ => null
     };
 
-    /// <summary>
-    /// Formats a numeric value with appropriate units for display.
-    /// Uses enough precision to distinguish close values.
-    /// </summary>
     public static string FormatValue(this QuestionType type, double? value)
     {
         if (!value.HasValue) return "N/A";

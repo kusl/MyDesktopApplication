@@ -6,7 +6,7 @@ public static class CountrySelector
 {
     public static Country NextSwipe(
         IReadOnlyList<Country> countries,
-        IReadOnlyDictionary<string, DateTime> lastSeen,
+        IReadOnlyDictionary<string, DateTimeOffset> lastSeen,
         Random random,
         string? exclude = null,
         int poolSize = 12)
@@ -21,7 +21,7 @@ public static class CountrySelector
 
         var pool = candidates
             .OrderBy(c => lastSeen.ContainsKey(c.Code))
-            .ThenBy(c => lastSeen.TryGetValue(c.Code, out var t) ? t : DateTime.MinValue)
+            .ThenBy(c => lastSeen.TryGetValue(c.Code, out var t) ? t : DateTimeOffset.MinValue)
             .ThenBy(_ => random.Next())
             .Take(Math.Clamp(poolSize, 1, candidates.Count))
             .ToList();

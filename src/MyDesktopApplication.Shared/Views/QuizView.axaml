@@ -1,211 +1,163 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
-             xmlns:conv="using:MyDesktopApplication.Shared.Converters"
+             xmlns:controls="using:MyDesktopApplication.Shared.Controls"
              x:Class="MyDesktopApplication.Shared.Views.QuizView"
              x:DataType="vm:CountryQuizViewModel">
 
-    <UserControl.Resources>
-        <conv:QuestionTypeLabelConverter x:Key="QuestionTypeLabelConverter"/>
-        <conv:AnswerStateToBackgroundConverter x:Key="AnswerStateBgConverter"/>
-        <conv:AnswerStateToBorderConverter x:Key="AnswerStateBorderConverter"/>
-    </UserControl.Resources>
-
     <UserControl.Styles>
-        <Style Selector="Button.answer">
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
-                </Transitions>
-            </Setter>
+        <Style Selector="Button.answer TextBlock.value">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
         </Style>
-        <Style Selector="Button.answer:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.97)"/>
-        </Style>
-        <Style Selector="Button.answer:disabled">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-
-        <Style Selector="ListBox.chips">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-        </Style>
-        <Style Selector="ListBox.chips ListBoxItem">
-            <Setter Property="Margin" Value="0,0,8,8"/>
-            <Setter Property="MinHeight" Value="0"/>
-        </Style>
-        <Style Selector="ListBox.chips ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Background" Value="#1e293b"/>
-        </Style>
-        <Style Selector="ListBox.chips ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#334155"/>
-        </Style>
-        <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#3b82f6"/>
+        <Style Selector="Button.answer.correct TextBlock.value">
+            <Setter Property="Foreground" Value="{StaticResource AtlasMint}"/>
         </Style>
     </UserControl.Styles>
 
     <Panel>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="12" Margin="14,10" HorizontalAlignment="Center" MaxWidth="560">
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Margin="20,16,20,24" MaxWidth="820">
 
-                <Border Background="#1e293b" CornerRadius="12" Padding="14">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Country Quiz" FontSize="20" FontWeight="Bold" Foreground="White"/>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{Binding ScoreText}" FontSize="13" Foreground="#94a3b8"/>
-                            <TextBlock Text="{Binding StreakText}" FontSize="13" Foreground="#94a3b8"/>
-                            <TextBlock Text="{Binding BestStreakText}" FontSize="13" Foreground="#94a3b8"/>
-                        </StackPanel>
-                        <TextBlock Text="{Binding AccuracyText}" FontSize="13" Foreground="#94a3b8"/>
-                        <ListBox Classes="chips"
-                                 ItemsSource="{Binding QuestionTypes}"
-                                 SelectedItem="{Binding SelectedQuestionType}">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel/>
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:CompileBindings="False">
-                                    <TextBlock Text="{Binding Converter={StaticResource QuestionTypeLabelConverter}}"
-                                               Foreground="White" FontSize="13"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="title" Text="Country Quiz"/>
+                    <Border Grid.Column="1" Classes="pill">
+                        <TextBlock Classes="caption" Text="{Binding HighScore, StringFormat='High score {0:N0}'}"/>
+                    </Border>
+                </Grid>
+
+                <Border Classes="card" Padding="16,14">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <StackPanel>
+                                <TextBlock Classes="caption" Text="Score"/>
+                                <TextBlock x:Name="ScoreFigure" Classes="figure" Text="{Binding CurrentScore, StringFormat='{}{0:N0}'}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="caption" Text="Streak"/>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Classes="figure" Foreground="{StaticResource AtlasSun}"
+                                               Text="{Binding CurrentStreak, StringFormat='{}{0:N0}'}"/>
+                                    <Path Classes="icon" Stroke="{StaticResource AtlasSun}" Data="{StaticResource IconFlame}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Classes="caption" Text="Best streak"/>
+                                <TextBlock Classes="figure" Text="{Binding BestStreak, StringFormat='{}{0:N0}'}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Classes="caption" Text="Accuracy"/>
+                                <TextBlock Classes="figure" Text="{Binding AccuracyText}"/>
+                            </StackPanel>
+                        </Grid>
+                        <controls:Meter Height="8" Value="{Binding AccuracyShare}"
+                                        Fill="{StaticResource AtlasMint}" Track="{StaticResource AtlasRaised}"/>
+                        <TextBlock Classes="caption" Text="{Binding ScoreText, StringFormat='{}{0} correct across every game'}"/>
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="{Binding QuestionText}"
-                           FontSize="16" FontWeight="SemiBold" Foreground="#e2e8f0"
-                           TextWrapping="Wrap" TextAlignment="Center"/>
+                <ItemsControl x:Name="Chips" ItemsSource="{Binding Options}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <FlexPanel Wrap="Wrap" ColumnSpacing="8" RowSpacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:QuestionTypeOption">
+                            <RadioButton Theme="{StaticResource AtlasChip}" Classes="silent" GroupName="QuestionType"
+                                         Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-                <Button Classes="answer"
-                        Command="{Binding SelectCountryCommand}" CommandParameter="1"
-                        IsEnabled="{Binding !HasAnswered}"
-                        HorizontalAlignment="Stretch" MinHeight="88"
-                        CornerRadius="12" Padding="0" BorderThickness="2" Cursor="Hand">
-                    <Button.Background>
-                        <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                            <Binding Path="IsCountry1Correct"/>
-                            <Binding Path="IsCountry1Wrong"/>
-                        </MultiBinding>
-                    </Button.Background>
-                    <Button.BorderBrush>
-                        <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                            <Binding Path="IsCountry1Correct"/>
-                            <Binding Path="IsCountry1Wrong"/>
-                        </MultiBinding>
-                    </Button.BorderBrush>
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
-                        <TextBlock Text="{Binding Country1.Flag}" FontSize="40" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Country1.Name}"
-                                   FontSize="17" FontWeight="SemiBold" Foreground="White"
-                                   VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Country1Value}"
-                                   FontSize="13" Foreground="#22c55e" FontWeight="Bold"
-                                   VerticalAlignment="Center" IsVisible="{Binding HasAnswered}"/>
-                    </Grid>
-                </Button>
+                <TextBlock Text="{Binding QuestionText}" FontSize="21" FontWeight="Bold"
+                           Foreground="{StaticResource AtlasText}" TextWrapping="Wrap" TextAlignment="Center"
+                           Margin="0,4"/>
 
-                <TextBlock Text="VS" FontSize="14" FontWeight="Bold"
-                           Foreground="#475569" TextAlignment="Center"/>
-
-                <Button Classes="answer"
-                        Command="{Binding SelectCountryCommand}" CommandParameter="2"
-                        IsEnabled="{Binding !HasAnswered}"
-                        HorizontalAlignment="Stretch" MinHeight="88"
-                        CornerRadius="12" Padding="0" BorderThickness="2" Cursor="Hand">
-                    <Button.Background>
-                        <MultiBinding Converter="{StaticResource AnswerStateBgConverter}">
-                            <Binding Path="IsCountry2Correct"/>
-                            <Binding Path="IsCountry2Wrong"/>
-                        </MultiBinding>
-                    </Button.Background>
-                    <Button.BorderBrush>
-                        <MultiBinding Converter="{StaticResource AnswerStateBorderConverter}">
-                            <Binding Path="IsCountry2Correct"/>
-                            <Binding Path="IsCountry2Wrong"/>
-                        </MultiBinding>
-                    </Button.BorderBrush>
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12">
-                        <TextBlock Text="{Binding Country2.Flag}" FontSize="40" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Country2.Name}"
-                                   FontSize="17" FontWeight="SemiBold" Foreground="White"
-                                   VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Country2Value}"
-                                   FontSize="13" Foreground="#22c55e" FontWeight="Bold"
-                                   VerticalAlignment="Center" IsVisible="{Binding HasAnswered}"/>
-                    </Grid>
-                </Button>
-
-                <Border Background="#1e293b" CornerRadius="10" Padding="14"
-                        IsVisible="{Binding HasAnswered}">
-                    <TextBlock Text="{Binding ResultMessage}"
-                               FontSize="17" FontWeight="SemiBold" Foreground="#e2e8f0"
-                               TextAlignment="Center" TextWrapping="Wrap"/>
-                </Border>
-
-                <TextBlock Text="{Binding CountryDetailsText}"
-                           FontSize="12" Foreground="#94a3b8" TextWrapping="Wrap"
-                           IsVisible="{Binding HasAnswered}"/>
-
-                <Button Content="Next Round"
-                        Command="{Binding NextRoundCommand}"
-                        IsVisible="{Binding HasAnswered}"
-                        HorizontalAlignment="Stretch" MinHeight="56" Padding="16,12"
-                        FontSize="18" FontWeight="SemiBold"
-                        Background="#3b82f6" Foreground="White"
-                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                        CornerRadius="10" Cursor="Hand"/>
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                            Spacing="12" Margin="0,4,0,8">
-                    <Button Command="{Binding ToggleSoundCommand}" MinWidth="120" MinHeight="42"
-                            Background="#334155" Foreground="White"
-                            HorizontalContentAlignment="Center" CornerRadius="8" FontSize="13">
-                        <Panel>
-                            <TextBlock Text="&#x1F50A; Sound" IsVisible="{Binding SoundEnabled}"/>
-                            <TextBlock Text="&#x1F507; Muted" IsVisible="{Binding !SoundEnabled}"/>
-                        </Panel>
+                <controls:VersusPanel x:Name="Answers" Gap="16" Breakpoint="620">
+                    <Button Theme="{StaticResource AtlasCardButton}" Classes="answer silent" MinHeight="112" Padding="20,16"
+                            Classes.correct="{Binding IsCountry1Correct}" Classes.wrong="{Binding IsCountry1Wrong}"
+                            Command="{Binding SelectCountryCommand}" CommandParameter="1"
+                            IsEnabled="{Binding !HasAnswered}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <TextBlock Text="{Binding Country1.Flag}" FontSize="50" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="heading" FontSize="20" Text="{Binding Country1.Name}" TextWrapping="Wrap"/>
+                                <TextBlock Classes="caption" Text="{Binding Country1.Continent}"/>
+                                <TextBlock Classes="value" Text="{Binding Country1Value}" IsVisible="{Binding HasAnswered}"/>
+                            </StackPanel>
+                        </Grid>
                     </Button>
-                    <Button Content="Reset Game" Command="{Binding RequestResetGameCommand}"
-                            MinWidth="120" MinHeight="42"
-                            Background="#475569" Foreground="White"
-                            HorizontalContentAlignment="Center" CornerRadius="8" FontSize="13"/>
+                    <Button Theme="{StaticResource AtlasCardButton}" Classes="answer silent" MinHeight="112" Padding="20,16"
+                            Classes.correct="{Binding IsCountry2Correct}" Classes.wrong="{Binding IsCountry2Wrong}"
+                            Command="{Binding SelectCountryCommand}" CommandParameter="2"
+                            IsEnabled="{Binding !HasAnswered}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <TextBlock Text="{Binding Country2.Flag}" FontSize="50" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="heading" FontSize="20" Text="{Binding Country2.Name}" TextWrapping="Wrap"/>
+                                <TextBlock Classes="caption" Text="{Binding Country2.Continent}"/>
+                                <TextBlock Classes="value" Text="{Binding Country2Value}" IsVisible="{Binding HasAnswered}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <controls:VersusBadge Width="52" Height="52"
+                                          Fill="{StaticResource AtlasSunrise}"
+                                          Rim="{StaticResource AtlasInk}"
+                                          Ink="{StaticResource AtlasSunInk}"/>
+                </controls:VersusPanel>
+
+                <StackPanel Spacing="16" IsVisible="{Binding HasAnswered}">
+                    <TextBlock Text="{Binding ResultMessage}" FontSize="19" FontWeight="Bold"
+                               Foreground="{StaticResource AtlasText}" TextAlignment="Center" TextWrapping="Wrap"/>
+
+                    <Button x:Name="NextButton" Theme="{StaticResource AtlasButton}" Classes="primary" MinHeight="56" FontSize="17"
+                            Content="Next question" Command="{Binding NextRoundCommand}"/>
+
+                    <Border Classes="card">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="heading" Text="{Binding Country1.Name}" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding Country1Facts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CountryFact">
+                                            <StackPanel Margin="0,4">
+                                                <TextBlock Classes="caption" Text="{Binding Label}"/>
+                                                <TextBlock Classes="body" Text="{Binding Value}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <TextBlock Classes="heading" Text="{Binding Country2.Name}" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding Country2Facts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CountryFact">
+                                            <StackPanel Margin="0,4">
+                                                <TextBlock Classes="caption" Text="{Binding Label}"/>
+                                                <TextBlock Classes="body" Text="{Binding Value}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </StackPanel>
+
+                <Button Theme="{StaticResource AtlasButton}" Classes="quiet" HorizontalAlignment="Center"
+                        Content="Start a new game" Command="{Binding RequestResetGameCommand}"/>
             </StackPanel>
         </ScrollViewer>
 
-        <Border IsVisible="{Binding IsResetConfirmationVisible}" Background="#CC000000">
-            <Border Background="#1e293b" CornerRadius="16" Padding="24"
-                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                    MinWidth="280" MaxWidth="360"
-                    BorderBrush="#334155" BorderThickness="1" Margin="24">
-                <StackPanel Spacing="16">
-                    <TextBlock Text="Reset Game?" FontSize="20" FontWeight="Bold"
-                               Foreground="White" TextAlignment="Center"/>
-                    <TextBlock Text="This resets your quiz score and streak. High scores are kept."
-                               FontSize="13" Foreground="#94a3b8"
-                               TextWrapping="Wrap" TextAlignment="Center"/>
-                    <Grid ColumnDefinitions="*,12,*">
-                        <Button Grid.Column="0" Content="Cancel"
-                                Command="{Binding CancelResetGameCommand}"
-                                HorizontalAlignment="Stretch" MinHeight="44"
-                                Background="#475569" Foreground="White"
-                                HorizontalContentAlignment="Center" CornerRadius="8"/>
-                        <Button Grid.Column="2" Content="Yes, Reset"
-                                Command="{Binding ConfirmResetGameCommand}"
-                                HorizontalAlignment="Stretch" MinHeight="44"
-                                Background="#dc2626" Foreground="White"
-                                HorizontalContentAlignment="Center" CornerRadius="8"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Border>
+        <controls:CelebrationCanvas x:Name="Sparks" ReduceMotion="{Binding Preferences.ReduceMotion}"/>
+
+        <controls:ConfirmOverlay IsVisible="{Binding IsResetConfirmationVisible}"
+                                 Heading="Start a new game?"
+                                 Message="Your score and current streak go back to zero. Your high score, best streak and history stay."
+                                 ConfirmText="New game"
+                                 ConfirmCommand="{Binding ConfirmResetGameCommand}"
+                                 CancelCommand="{Binding CancelResetGameCommand}"/>
     </Panel>
 </UserControl>

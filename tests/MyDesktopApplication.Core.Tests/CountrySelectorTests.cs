@@ -19,7 +19,7 @@ public class CountrySelectorTests
 
         for (var i = 0; i < 40; i++)
         {
-            var pick = CountrySelector.NextSwipe(countries, new Dictionary<string, DateTime>(), rng, exclude: "C05");
+            var pick = CountrySelector.NextSwipe(countries, new Dictionary<string, DateTimeOffset>(), rng, exclude: "C05");
             pick.Code.ShouldNotBe("C05");
         }
     }
@@ -28,9 +28,9 @@ public class CountrySelectorTests
     public void NextSwipe_PrefersUnseenOverSeen()
     {
         var countries = Make(20);
-        var seen = new Dictionary<string, DateTime>();
+        var seen = new Dictionary<string, DateTimeOffset>();
         for (var i = 0; i < 5; i++)
-            seen[$"C{i:00}"] = DateTime.UtcNow;
+            seen[$"C{i:00}"] = DateTimeOffset.UtcNow;
         var rng = new Random(11);
 
         for (var i = 0; i < 40; i++)

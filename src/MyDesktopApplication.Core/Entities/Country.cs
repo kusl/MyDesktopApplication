@@ -1,8 +1,5 @@
 namespace MyDesktopApplication.Core.Entities;
 
-/// <summary>
-/// Represents a country with statistical data for the quiz
-/// </summary>
 public class Country
 {
     public required string Code { get; init; }
@@ -10,7 +7,6 @@ public class Country
     public string Iso2 { get; init; } = string.Empty;
     public string Continent { get; init; } = string.Empty;
 
-    // Statistical properties (harmonized naming)
     public double Population { get; init; }
     public double Area { get; init; }
     public double GdpTotal { get; init; }
@@ -20,9 +16,6 @@ public class Country
     public double Hdi { get; init; }
     public double LifeExpectancy { get; init; }
 
-    /// <summary>
-    /// Gets the country flag emoji based on ISO2 code
-    /// </summary>
     public string Flag => GetFlagEmoji();
 
     private string GetFlagEmoji()
@@ -37,10 +30,6 @@ public class Country
         return char.ConvertFromUtf32(ri1) + char.ConvertFromUtf32(ri2);
     }
 
-    /// <summary>
-    /// Generates a human-readable summary paragraph with all stats.
-    /// Short sentences, easy to read after a quiz answer.
-    /// </summary>
     public string GetSummary()
     {
         var pop = FormatPopulation(Population);
@@ -55,7 +44,7 @@ public class Country
         return $"{Flag} {Name} is in {Continent}. " +
                $"Population: {pop}. " +
                $"Area: {area}. " +
-               $"GDP: {gdp} (${gdpPc} per capita). " +
+               $"GDP: {gdp} ({gdpPc} per capita). " +
                $"Density: {density}. " +
                $"Literacy: {literacy}. " +
                $"HDI: {hdi}. " +

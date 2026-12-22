@@ -7,7 +7,7 @@ namespace MyDesktopApplication.Core.Tests;
 
 public class SwipeRankingServiceTests
 {
-    private static readonly DateTime Now = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTimeOffset Now = new(2026, 1, 15, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
     public void Rank_LikedCountry_RanksAboveDisliked()

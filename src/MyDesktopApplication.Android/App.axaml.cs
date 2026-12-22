@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDesktopApplication.Android.Views;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Infrastructure;
-using MyDesktopApplication.Infrastructure.Data;
 using MyDesktopApplication.Infrastructure.Observability;
 using MyDesktopApplication.Shared;
 using MyDesktopApplication.Shared.ViewModels;
@@ -23,25 +22,10 @@ public partial class App : Avalonia.Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var dbPath = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "countryquiz.db");
-
-        var services = new ServiceCollection();
-        services.AddInfrastructure(dbPath);
-        services.AddObservability();
-        services.AddSingleton<IFeedbackService, AndroidFeedbackService>();
-        services.AddCountryQuizApp();
-
-        var serviceProvider = services.BuildServiceProvider();
-        Services = serviceProvider;
-        serviceProvider.StartObservability();
-
-        using (var scope = serviceProvider.CreateScope())
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            AppDbInitializer.Initialize(dbContext);
-        }
+        var services = BuildServices();
+        services.StartObservability();
+        services.InitializeDatabase();
+        Services = services;
 
         if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
         {
@@ -49,6 +33,22 @@ public partial class App : Avalonia.Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static ServiceProvider BuildServices()
+    {
+        var databasePath = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "countryquiz.db");
+
+        var services = new ServiceCollection();
+        services.AddInfrastructure(databasePath);
+        services.AddObservability();
+        services.AddSingleton<IFeedbackService, AndroidFeedbackService>();
+        services.AddSingleton<IContextCapturer, AndroidContextCapturer>();
+        services.AddSingleton<IPermissionService, AndroidPermissionService>();
+        services.AddCountryQuizApp();
+        return services.BuildServiceProvider();
     }
 
     private static Control CreateMainView()

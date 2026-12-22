@@ -6,10 +6,21 @@ public enum FeedbackCue
     Correct,
     Incorrect,
     Like,
-    Dislike
+    Dislike,
+    Match,
+    Milestone,
+    Success
+}
+
+[Flags]
+public enum FeedbackChannels
+{
+    None = 0,
+    Sound = 1,
+    Haptics = 2
 }
 
 public interface IFeedbackService
 {
-    void Play(FeedbackCue cue);
+    void Play(FeedbackCue cue, FeedbackChannels channels);
 }

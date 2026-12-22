@@ -8,124 +8,145 @@ using MyDesktopApplication.Shared.Services;
 
 namespace MyDesktopApplication.Shared.ViewModels;
 
-public partial class MatchViewModel : PageViewModel
+public enum MatchChoice
 {
-    private const string UserId = "default";
+    None,
+    Left,
+    Right
+}
+
+public partial class MatchViewModel : PageViewModel, ICelebrationSource
+{
+    private const int MatchesPerMilestone = 10;
+
+    private static readonly TimeSpan DefaultReveal = TimeSpan.FromMilliseconds(520);
+    private static readonly TimeSpan CalmReveal = TimeSpan.FromMilliseconds(260);
 
     private readonly IMatchVoteRepository? _repository;
+    private readonly IActionRecorder? _recorder;
     private readonly IGameTelemetry? _telemetry;
-    private readonly IFeedbackService? _feedback;
-    private readonly FeedbackSettings _feedbackSettings;
+    private readonly IContextSnapshotProvider? _contexts;
+    private readonly FeedbackPlayer _feedback;
+    private readonly TimeSpan? _reveal;
     private readonly Random _random = new();
-    private readonly IReadOnlyList<Country> _countries;
-    private readonly Dictionary<string, int> _matchCounts = new();
-    private Dictionary<string, double> _ratings = new();
+    private readonly IReadOnlyList<Country> _countries = CountryData.GetAllCountries();
+    private readonly Dictionary<string, int> _matchCounts = [];
+    private Dictionary<string, double> _ratings = [];
 
     [ObservableProperty] private Country? _left;
     [ObservableProperty] private Country? _right;
-    [ObservableProperty] private int _totalMatches;
 
-    public string CountText => TotalMatches == 1 ? "1 matchup" : $"{TotalMatches} matchups";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CountText))]
+    private int _totalMatches;
 
-    public MatchViewModel() : this(null) { }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLeftChosen))]
+    [NotifyPropertyChangedFor(nameof(IsRightChosen))]
+    private MatchChoice _choice;
+
+    public MatchViewModel() : this(null)
+    {
+    }
 
     public MatchViewModel(
         IMatchVoteRepository? repository,
+        IActionRecorder? recorder = null,
         IGameTelemetry? telemetry = null,
-        IFeedbackService? feedback = null,
-        FeedbackSettings? feedbackSettings = null)
+        IContextSnapshotProvider? contexts = null,
+        AppPreferences? preferences = null,
+        FeedbackPlayer? feedback = null,
+        TimeSpan? reveal = null)
     {
         _repository = repository;
+        _recorder = recorder;
         _telemetry = telemetry;
-        _feedback = feedback;
-        _feedbackSettings = feedbackSettings ?? new FeedbackSettings();
-        _countries = [.. CountryData.GetAllCountries()];
+        _contexts = contexts;
+        _reveal = reveal;
+        Preferences = preferences ?? new AppPreferences();
+        _feedback = feedback ?? new FeedbackPlayer(Preferences);
         PickNext();
     }
 
+    public event EventHandler<Celebration>? Celebrated;
+
+    public AppPreferences Preferences { get; }
+    public string CountText => TotalMatches == 1 ? "1 matchup" : $"{TotalMatches:N0} matchups";
+    public bool IsLeftChosen => Choice == MatchChoice.Left;
+    public bool IsRightChosen => Choice == MatchChoice.Right;
+
     public override Task InitializeAsync() => ReloadAsync();
+
+    public override Task ActivateAsync()
+    {
+        _contexts?.Prefetch();
+        return Task.CompletedTask;
+    }
 
     public async Task ReloadAsync()
     {
         _matchCounts.Clear();
-        _ratings = new Dictionary<string, double>();
-        TotalMatches = 0;
+        _ratings = [];
+        var total = 0;
 
         if (_repository is not null)
         {
-            var votes = await _repository.GetForUserAsync(UserId);
-            TotalMatches = votes.Count;
+            var votes = await Task.Run(() => _repository.GetForUserAsync(UserId));
+            total = votes.Count;
             foreach (var vote in votes)
             {
-                _matchCounts[vote.WinnerCode] = _matchCounts.GetValueOrDefault(vote.WinnerCode) + 1;
-                _matchCounts[vote.LoserCode] = _matchCounts.GetValueOrDefault(vote.LoserCode) + 1;
+                CountMatch(vote.WinnerCode);
+                CountMatch(vote.LoserCode);
             }
+
             _ratings = new Dictionary<string, double>(EloRatingService.Rate(votes));
         }
 
+        TotalMatches = total;
         PickNext();
     }
 
     [RelayCommand]
-    private Task PickLeft() => VoteAsync(leftWon: true);
+    private Task PickLeft() => VoteAsync(MatchChoice.Left);
 
     [RelayCommand]
-    private Task PickRight() => VoteAsync(leftWon: false);
+    private Task PickRight() => VoteAsync(MatchChoice.Right);
 
-    private async Task VoteAsync(bool leftWon)
+    private async Task VoteAsync(MatchChoice choice)
     {
-        var winner = leftWon ? Left : Right;
-        var loser = leftWon ? Right : Left;
-        if (winner is null || loser is null)
+        if (Choice != MatchChoice.None || Left is not { } left || Right is not { } right)
             return;
 
-        Play(FeedbackCue.Like);
+        var (winner, loser) = choice == MatchChoice.Left ? (left, right) : (right, left);
+        Choice = choice;
+        _feedback.Play(FeedbackCue.Match);
 
-        var now = DateTime.UtcNow;
         EloRatingService.Apply(_ratings, winner.Code, loser.Code);
-        _matchCounts[winner.Code] = _matchCounts.GetValueOrDefault(winner.Code) + 1;
-        _matchCounts[loser.Code] = _matchCounts.GetValueOrDefault(loser.Code) + 1;
+        CountMatch(winner.Code);
+        CountMatch(loser.Code);
         TotalMatches++;
         _telemetry?.RecordMatch();
-
-        if (_repository is not null)
+        _recorder?.Record(new MatchVote
         {
-            try
-            {
-                await _repository.AddVoteAsync(new MatchVote
-                {
-                    UserId = UserId,
-                    WinnerCode = winner.Code,
-                    LoserCode = loser.Code,
-                    VotedAt = now
-                });
-            }
-            catch
-            {
-            }
-        }
+            UserId = UserId,
+            WinnerCode = winner.Code,
+            LoserCode = loser.Code,
+            VotedAt = DateTimeOffset.UtcNow
+        });
 
+        if (TotalMatches % MatchesPerMilestone == 0)
+            Celebrated?.Invoke(this, new Celebration($"{TotalMatches:N0} matchups!", 2));
+
+        await Task.Delay(_reveal ?? (Preferences.ReduceMotion ? CalmReveal : DefaultReveal));
         PickNext();
     }
 
     private void PickNext()
     {
-        if (_countries.Count < 2)
-        {
-            Left = null;
-            Right = null;
-            return;
-        }
-        var (left, right) = CountrySelector.NextMatch(_countries, _matchCounts, _ratings, _random);
-        Left = left;
-        Right = right;
+        if (_countries.Count >= 2)
+            (Left, Right) = CountrySelector.NextMatch(_countries, _matchCounts, _ratings, _random);
+        Choice = MatchChoice.None;
     }
 
-    partial void OnTotalMatchesChanged(int value) => OnPropertyChanged(nameof(CountText));
-
-    private void Play(FeedbackCue cue)
-    {
-        if (_feedbackSettings.Enabled)
-            _feedback?.Play(cue);
-    }
+    private void CountMatch(string code) => _matchCounts[code] = _matchCounts.GetValueOrDefault(code) + 1;
 }

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:MyDesktopApplication.Shared.Controls"
+             x:Class="MyDesktopApplication.Shared.Controls.ConfirmOverlay">
+
+    <Border Background="{StaticResource AtlasScrim}">
+        <Border Classes="card" Margin="24" Padding="24" MaxWidth="400"
+                HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+                <TextBlock Classes="title" FontSize="22" TextWrapping="Wrap" TextAlignment="Center"
+                           Text="{Binding $parent[controls:ConfirmOverlay].Heading}"/>
+                <TextBlock Classes="note" TextAlignment="Center" Text="{Binding $parent[controls:ConfirmOverlay].Message}"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button x:Name="CancelButton" Grid.Column="0" Theme="{StaticResource AtlasButton}"
+                            Content="Cancel" Command="{Binding $parent[controls:ConfirmOverlay].CancelCommand}"/>
+                    <Button x:Name="ConfirmButton" Grid.Column="1" Theme="{StaticResource AtlasButton}"
+                            Classes.nope="{Binding $parent[controls:ConfirmOverlay].IsDestructive}"
+                            Classes.primary="{Binding !$parent[controls:ConfirmOverlay].IsDestructive}"
+                            Content="{Binding $parent[controls:ConfirmOverlay].ConfirmText}" Command="{Binding $parent[controls:ConfirmOverlay].ConfirmCommand}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Border>
+</UserControl>

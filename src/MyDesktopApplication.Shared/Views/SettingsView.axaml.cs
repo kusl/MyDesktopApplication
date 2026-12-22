@@ -1,81 +1,105 @@
-using System;
-using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using MyDesktopApplication.Core.Exchange;
 using MyDesktopApplication.Shared.ViewModels;
 
 namespace MyDesktopApplication.Shared.Views;
 
 public partial class SettingsView : UserControl
 {
+    private static readonly FilePickerFileType JsonType = new("JSON file")
+    {
+        Patterns = ["*.json"],
+        MimeTypes = ["application/json"],
+        AppleUniformTypeIdentifiers = ["public.json"]
+    };
+
+    private static readonly FilePickerFileType DatabaseType = new("SQLite database")
+    {
+        Patterns = ["*.db"],
+        MimeTypes = ["application/octet-stream"],
+        AppleUniformTypeIdentifiers = ["public.data"]
+    };
+
+    private static readonly FilePickerFileType BackupType = new("Country Quiz backup")
+    {
+        Patterns = ["*.json", "*.db"],
+        MimeTypes = ["*/*"],
+        AppleUniformTypeIdentifiers = ["public.json", "public.data"]
+    };
+
     public SettingsView()
     {
         InitializeComponent();
+        CelebrationBridge.Attach(this, Sparks);
     }
 
-    private async void OnExportClick(object? sender, RoutedEventArgs e)
+    public static FilePickerSaveOptions CreateSaveOptions(BackupFormat format, string fileName) => new()
     {
-        if (DataContext is not SettingsViewModel vm)
-            return;
-        var top = TopLevel.GetTopLevel(this);
-        if (top is null)
-            return;
+        Title = "Save your Country Quiz backup",
+        SuggestedFileName = fileName,
+        FileTypeChoices = [format == BackupFormat.Json ? JsonType : DatabaseType],
+        ShowOverwritePrompt = true
+    };
 
-        var json = await vm.BuildExportAsync();
-        if (string.IsNullOrEmpty(json))
-            return;
+    private async void OnExportJsonClick(object? sender, RoutedEventArgs e) => await ExportAsync(BackupFormat.Json);
 
-        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "Export Country Quiz data",
-            SuggestedFileName = "countryquiz-data.json",
-            DefaultExtension = "json",
-            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
-        });
-        if (file is null)
+    private async void OnExportDatabaseClick(object? sender, RoutedEventArgs e) => await ExportAsync(BackupFormat.Sqlite);
+
+    private async Task ExportAsync(BackupFormat format)
+    {
+        if (DataContext is not SettingsViewModel viewModel || TopLevel.GetTopLevel(this) is not { } topLevel)
             return;
 
         try
         {
-            await using var stream = await file.OpenWriteAsync();
-            await using var writer = new StreamWriter(stream);
-            await writer.WriteAsync(json);
-            vm.StatusText = $"Exported to {file.Name}.";
+            var options = CreateSaveOptions(format, viewModel.CreateExportName(format));
+            using var file = await topLevel.StorageProvider.SaveFilePickerAsync(options);
+            if (file is null)
+                return;
+
+            var content = await viewModel.BuildExportAsync(format);
+            await using (var stream = await file.OpenWriteAsync())
+            {
+                if (stream.CanSeek)
+                    stream.SetLength(0);
+                await stream.WriteAsync(content);
+            }
+
+            viewModel.ReportExported(file.Name);
         }
         catch (Exception ex)
         {
-            vm.StatusText = "Export failed: " + ex.Message;
+            viewModel.ReportProblem("Export failed: " + ex.Message);
         }
     }
 
     private async void OnImportClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not SettingsViewModel vm)
-            return;
-        var top = TopLevel.GetTopLevel(this);
-        if (top is null)
-            return;
-
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Import Country Quiz data",
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
-        });
-        if (files.Count == 0)
+        if (DataContext is not SettingsViewModel viewModel || TopLevel.GetTopLevel(this) is not { } topLevel)
             return;
 
         try
         {
-            await using var stream = await files[0].OpenReadAsync();
-            using var reader = new StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            vm.BeginImport(json);
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Choose a Country Quiz backup",
+                AllowMultiple = false,
+                FileTypeFilter = [BackupType, FilePickerFileTypes.All]
+            });
+            if (files.Count == 0)
+                return;
+
+            using var file = files[0];
+            await using var stream = await file.OpenReadAsync();
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            viewModel.BeginImport(buffer.ToArray());
         }
         catch (Exception ex)
         {
-            vm.StatusText = "Could not read file: " + ex.Message;
+            viewModel.ReportProblem("Could not read that file: " + ex.Message);
         }
     }
 }

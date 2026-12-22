@@ -1,6 +1,5 @@
-using Android.Content;
+using System.Collections.Concurrent;
 using Android.Media;
-using Android.OS;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Shared.Audio;
 using Application = Android.App.Application;
@@ -9,80 +8,66 @@ namespace MyDesktopApplication.Android;
 
 public sealed class AndroidFeedbackService : IFeedbackService
 {
-    private readonly SoundPool _pool;
-    private readonly Dictionary<FeedbackCue, int> _soundIds = [];
-    private readonly Vibrator? _vibrator;
+    private const int MaxStreams = 4;
+
+    private readonly AndroidHaptics _haptics = new();
+    private readonly ConcurrentDictionary<FeedbackCue, int> _samples = new();
+    private readonly ConcurrentDictionary<int, bool> _ready = new();
+    private volatile SoundPool? _pool;
 
     public AndroidFeedbackService()
     {
-        var attributes = new AudioAttributes.Builder()!
-            .SetUsage(AudioUsageKind.Game)!
-            .SetContentType(AudioContentType.Sonification)!
-            .Build();
-
-        _pool = new SoundPool.Builder()
-            .SetMaxStreams(4)!
-            .SetAudioAttributes(attributes)!
-            .Build()!;
-
-        foreach (var cue in Enum.GetValues<FeedbackCue>())
-        {
-            _soundIds[cue] = _pool.Load(WriteWav(cue), 1);
-        }
-
-        _vibrator = ResolveVibrator();
+        _ = Task.Run(LoadSounds);
     }
 
-    public void Play(FeedbackCue cue)
+    public void Play(FeedbackCue cue, FeedbackChannels channels)
     {
-        if (_soundIds.TryGetValue(cue, out var id))
-        {
-            _pool.Play(id, 1f, 1f, 1, 0, 1f);
-        }
-
-        Vibrate(cue switch
-        {
-            FeedbackCue.Incorrect => 40,
-            FeedbackCue.Dislike => 35,
-            FeedbackCue.Correct => 25,
-            FeedbackCue.Like => 20,
-            _ => 15
-        });
+        if (channels.HasFlag(FeedbackChannels.Sound))
+            PlaySound(cue);
+        if (channels.HasFlag(FeedbackChannels.Haptics))
+            _haptics.Play(cue);
     }
 
-    private static string WriteWav(FeedbackCue cue)
+    private void PlaySound(FeedbackCue cue)
     {
-        var directory = Application.Context.CacheDir!.AbsolutePath;
-        var path = System.IO.Path.Combine(directory, $"cue-{cue}.wav");
-        System.IO.File.WriteAllBytes(path, ToneSynthesizer.ForCue(cue));
+        if (_pool is { } pool && _samples.TryGetValue(cue, out var sample) && _ready.ContainsKey(sample))
+            pool.Play(sample, 1f, 1f, 1, 0, 1f);
+    }
+
+    private void LoadSounds()
+    {
+        try
+        {
+            var attributes = new AudioAttributes.Builder()
+                .SetUsage(AudioUsageKind.Game)!
+                .SetContentType(AudioContentType.Sonification)!
+                .Build();
+            var pool = new SoundPool.Builder()
+                .SetMaxStreams(MaxStreams)!
+                .SetAudioAttributes(attributes)!
+                .Build()!;
+
+            pool.LoadComplete += (_, e) =>
+            {
+                if (e.Status == 0)
+                    _ready[e.SampleId] = true;
+            };
+
+            foreach (var cue in Enum.GetValues<FeedbackCue>())
+                _samples[cue] = pool.Load(GetWavPath(cue), 1);
+            _pool = pool;
+        }
+        catch (Exception ex) when (ex is Java.Lang.Exception or IOException or UnauthorizedAccessException)
+        {
+            global::Android.Util.Log.Warn("CountryQuiz", $"Sounds are unavailable: {ex.Message}");
+        }
+    }
+
+    private static string GetWavPath(FeedbackCue cue)
+    {
+        var path = System.IO.Path.Combine(Application.Context.CacheDir!.AbsolutePath, ToneSynthesizer.GetFileName(cue));
+        if (!System.IO.File.Exists(path) || new System.IO.FileInfo(path).Length <= ToneSynthesizer.HeaderLength)
+            System.IO.File.WriteAllBytes(path, ToneSynthesizer.ForCue(cue));
         return path;
-    }
-
-    private static Vibrator? ResolveVibrator()
-    {
-        var context = Application.Context;
-#pragma warning disable CA1416, CA1422, CS0618
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.S)
-        {
-            var manager = (VibratorManager?)context.GetSystemService(Context.VibratorManagerService);
-            return manager?.DefaultVibrator;
-        }
-        return (Vibrator?)context.GetSystemService(Context.VibratorService);
-#pragma warning restore CA1416, CA1422, CS0618
-    }
-
-    private void Vibrate(long milliseconds)
-    {
-        if (_vibrator is not { HasVibrator: true }) return;
-#pragma warning disable CA1416, CA1422, CS0618
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
-        {
-            _vibrator.Vibrate(VibrationEffect.CreateOneShot(milliseconds, VibrationEffect.DefaultAmplitude));
-        }
-        else
-        {
-            _vibrator.Vibrate(milliseconds);
-        }
-#pragma warning restore CA1416, CA1422, CS0618
     }
 }

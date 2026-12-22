@@ -1,6 +1,10 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyDesktopApplication.Core.Context;
+using MyDesktopApplication.Core.Identity;
 using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Core.Recording;
 using MyDesktopApplication.Infrastructure.Data;
 using MyDesktopApplication.Infrastructure.Repositories;
 using MyDesktopApplication.Infrastructure.Services;
@@ -16,27 +20,34 @@ public static class DependencyInjection
             "CountryQuiz",
             "countryquiz.db");
 
-        var directory = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-        {
+        if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
             Directory.CreateDirectory(directory);
-        }
 
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlite($"Data Source={path}"));
+        var connectionString = new SqliteConnectionStringBuilder { DataSource = path }.ToString();
+        services.AddDbContextFactory<AppDbContext>(options => options.UseSqlite(connectionString));
 
-        services.AddScoped<IGameStateRepository, GameStateRepository>();
-        services.AddScoped<ISwipeVoteRepository, SwipeVoteRepository>();
-        services.AddScoped<IMatchVoteRepository, MatchVoteRepository>();
-        services.AddScoped<IDataExchangeService, DataExchangeService>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IMonotonicIdGenerator>(Uuid7Generator.Shared);
+
+        services.AddSingleton<IGameStateRepository, GameStateRepository>();
+        services.AddSingleton<IAppSettingsRepository, AppSettingsRepository>();
+        services.AddSingleton<ISwipeVoteRepository, SwipeVoteRepository>();
+        services.AddSingleton<IMatchVoteRepository, MatchVoteRepository>();
+        services.AddSingleton<IQuizAnswerRepository, QuizAnswerRepository>();
+
+        services.AddSingleton<IDataExchangeService, DataExchangeService>();
+        services.AddSingleton<ISqliteBackupService, SqliteBackupService>();
+        services.AddSingleton<IHistoryResetService, HistoryResetService>();
+
+        services.AddSingleton<IContextSnapshotProvider, ContextSnapshotProvider>();
+        services.AddSingleton<IActionRecorder, ActionRecorder>();
 
         return services;
     }
 
-    public static async Task InitializeDatabaseAsync(IServiceProvider services)
+    public static void InitializeDatabase(this IServiceProvider services)
     {
-        using var scope = services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await AppDbInitializer.InitializeAsync(context);
+        using var context = services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext();
+        AppDbInitializer.Initialize(context);
     }
 }

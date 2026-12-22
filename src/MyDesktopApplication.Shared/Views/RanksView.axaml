@@ -1,107 +1,145 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:controls="using:MyDesktopApplication.Shared.Controls"
              x:Class="MyDesktopApplication.Shared.Views.RanksView"
              x:DataType="vm:RanksViewModel">
 
     <UserControl.Styles>
-        <Style Selector="Button.seg">
-            <Setter Property="Background" Value="#1e293b"/>
-            <Setter Property="Foreground" Value="#94a3b8"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <Style Selector="Border.rank">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="CornerRadius" Value="19"/>
+            <Setter Property="Background" Value="{StaticResource AtlasRaised}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Button.seg.active">
-            <Setter Property="Foreground" Value="White"/>
+        <Style Selector="Border.rank TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Button.seg.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#3b82f6"/>
+        <Style Selector="Border.rank.gold">
+            <Setter Property="Background" Value="{StaticResource AtlasSunrise}"/>
         </Style>
-        <Style Selector="Expander">
-            <Setter Property="Margin" Value="0,0,0,8"/>
+        <Style Selector="Border.rank.silver">
+            <Setter Property="Background" Value="{StaticResource AtlasSilver}"/>
+        </Style>
+        <Style Selector="Border.rank.bronze">
+            <Setter Property="Background" Value="{StaticResource AtlasBronze}"/>
+        </Style>
+        <Style Selector="Border.rank.gold TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource AtlasSunInk}"/>
+        </Style>
+        <Style Selector="Border.rank.silver TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource AtlasSunInk}"/>
+        </Style>
+        <Style Selector="Border.rank.bronze TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource AtlasSunInk}"/>
+        </Style>
+        <Style Selector="Path.chevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Path.chevron.open">
+            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="14,12" HorizontalAlignment="Center" MaxWidth="620">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:LeaderboardRowViewModel">
+            <Border Classes="card leaderboardRow" Padding="0" CornerRadius="16" Margin="0,0,0,10" HorizontalAlignment="Stretch">
+                <StackPanel>
+                    <Button Theme="{StaticResource AtlasRowButton}" Command="{Binding ToggleCommand}"
+                            AutomationProperties.Name="{Binding Name}">
+                        <Grid ColumnDefinitions="38,44,*,Auto,24" ColumnSpacing="10">
+                            <Border Classes="rank" Classes.gold="{Binding IsGold}" Classes.silver="{Binding IsSilver}"
+                                    Classes.bronze="{Binding IsBronze}">
+                                <TextBlock Text="{Binding RankText}"/>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="32"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Classes="body" FontWeight="Bold" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
+                                <controls:Meter Height="6" Value="{Binding Share}"
+                                                Fill="{StaticResource AtlasSky}" Track="{StaticResource AtlasRaised}"/>
+                                <TextBlock Classes="caption" Text="{Binding Detail}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Classes="heading" VerticalAlignment="Center" Text="{Binding ScoreText}"/>
+                            <Path Grid.Column="4" Classes="icon chevron" Classes.open="{Binding IsExpanded}"
+                                  Data="{StaticResource IconChevron}"/>
+                        </Grid>
+                    </Button>
+                    <controls:Reveal IsOpen="{Binding IsExpanded}"
+                                     ReduceMotion="{Binding $parent[ItemsControl].((vm:RanksViewModel)DataContext).Preferences.ReduceMotion}">
+                        <ItemsControl ItemsSource="{Binding Facts}" Margin="18,4,18,14">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CountryFact">
+                                    <StackPanel Margin="0,5">
+                                        <TextBlock Classes="caption" Text="{Binding Label}"/>
+                                        <TextBlock Classes="body" FontWeight="SemiBold" Text="{Binding Value}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:Reveal>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
 
-        <TextBlock Grid.Row="0" Text="Leaderboards" FontSize="20" FontWeight="Bold"
-                   Foreground="White" Margin="0,0,0,10"/>
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16,20,0" MaxWidth="760">
+        <TextBlock Classes="title" Text="Leaderboards"/>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,10,*" Margin="0,0,0,12">
-            <Button Grid.Column="0" Classes="seg" Classes.active="{Binding ShowSwipe}"
-                    Command="{Binding ShowSwipeTabCommand}" Content="&#x1F44D; Swipe favourites"/>
-            <Button Grid.Column="2" Classes="seg" Classes.active="{Binding ShowMatch}"
-                    Command="{Binding ShowMatchTabCommand}" Content="&#x2694; Match favourites"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,14">
+            <Button Theme="{StaticResource AtlasButton}" Classes.primary="{Binding ShowSwipe}"
+                    Command="{Binding ShowSwipeTabCommand}" Content="Swipes"/>
+            <Button Grid.Column="1" Theme="{StaticResource AtlasButton}" Classes.primary="{Binding ShowMatch}"
+                    Command="{Binding ShowMatchTabCommand}" Content="Matchups"/>
         </Grid>
 
-        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowSwipe}"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <StackPanel IsVisible="{Binding ShowSwipe}">
-                    <TextBlock Text="Ranked most to least favoured, with recent swipes weighted highest."
-                               FontSize="12" Foreground="#64748b" TextWrapping="Wrap" Margin="2,0,2,10"/>
-                    <TextBlock Text="No swipes yet. Visit the Swipe tab to build this list."
-                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap"
-                               IsVisible="{Binding SwipeEmpty}" Margin="2,8"/>
-                    <ItemsControl ItemsSource="{Binding SwipeRows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:LeaderboardRowViewModel">
-                                <Expander>
-                                    <Expander.Header>
-                                        <Grid ColumnDefinitions="40,34,*,Auto">
-                                            <TextBlock Text="{Binding RankText}" Foreground="#94a3b8"
-                                                       FontSize="13" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="22"
-                                                       VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="White"
-                                                       FontSize="14" FontWeight="SemiBold"
-                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="4,0"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding ScoreText}" Foreground="#60a5fa"
-                                                       FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
-                                        </Grid>
-                                    </Expander.Header>
-                                    <TextBlock Text="{Binding Stats}" FontSize="12" Foreground="#cbd5e1"
-                                               TextWrapping="Wrap" LineHeight="20" Margin="8,4"/>
-                                </Expander>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                <TextBlock Classes="note" Margin="2,0,2,14"
+                           Text="Your most liked countries first. Recent swipes count more."/>
+                <TextBlock Classes="body" Margin="2,24" TextAlignment="Center" IsVisible="{Binding SwipeEmpty}"
+                           Text="No swipes yet. Like or pass on a few countries in Swipe, and your ranking appears here."/>
+                <ItemsControl x:Name="SwipeList" ItemsSource="{Binding SwipeRows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
 
-                <StackPanel IsVisible="{Binding ShowMatch}">
-                    <TextBlock Text="Elo ratings from your head-to-head picks. Everyone starts at 1500."
-                               FontSize="12" Foreground="#64748b" TextWrapping="Wrap" Margin="2,0,2,10"/>
-                    <TextBlock Text="No matchups yet. Visit the Match tab to build this list."
-                               FontSize="13" Foreground="#94a3b8" TextWrapping="Wrap"
-                               IsVisible="{Binding MatchEmpty}" Margin="2,8"/>
-                    <ItemsControl ItemsSource="{Binding MatchRows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:LeaderboardRowViewModel">
-                                <Expander>
-                                    <Expander.Header>
-                                        <Grid ColumnDefinitions="40,34,*,Auto">
-                                            <TextBlock Text="{Binding RankText}" Foreground="#94a3b8"
-                                                       FontSize="13" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Flag}" FontSize="22"
-                                                       VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="White"
-                                                       FontSize="14" FontWeight="SemiBold"
-                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="4,0"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding ScoreText}" Foreground="#60a5fa"
-                                                       FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
-                                        </Grid>
-                                    </Expander.Header>
-                                    <TextBlock Text="{Binding Stats}" FontSize="12" Foreground="#cbd5e1"
-                                               TextWrapping="Wrap" LineHeight="20" Margin="8,4"/>
-                                </Expander>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowMatch}"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Classes="note" Margin="2,0,2,14"
+                           Text="Elo ratings from your head-to-head picks. Every country starts at 1500."/>
+                <TextBlock Classes="body" Margin="2,24" TextAlignment="Center" IsVisible="{Binding MatchEmpty}"
+                           Text="No matchups yet. Pick a few favorites in Match, and your ranking appears here."/>
+                <ItemsControl x:Name="MatchList" ItemsSource="{Binding MatchRows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
             </StackPanel>
         </ScrollViewer>
     </Grid>

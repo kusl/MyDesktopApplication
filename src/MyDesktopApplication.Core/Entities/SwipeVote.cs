@@ -1,9 +1,10 @@
 namespace MyDesktopApplication.Core.Entities;
 
-public class SwipeVote : EntityBase
+public class SwipeVote : UserEvent
 {
-    public string UserId { get; set; } = "default";
     public string CountryCode { get; set; } = string.Empty;
     public bool Liked { get; set; }
-    public DateTime VotedAt { get; set; } = DateTime.UtcNow;
+    public DateTimeOffset VotedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public override DateTimeOffset OccurredAt => VotedAt;
 }

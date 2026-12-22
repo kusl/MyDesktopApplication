@@ -1,6 +1,6 @@
-using CommunityToolkit.Mvvm.Input;
 using MyDesktopApplication.Core.Entities;
 using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.Services;
 using MyDesktopApplication.Shared.ViewModels;
 using NSubstitute;
 using Shouldly;
@@ -10,51 +10,59 @@ namespace MyDesktopApplication.UI.Tests;
 
 public class MatchViewModelTests
 {
-    private static IMatchVoteRepository EmptyRepository()
-    {
-        var repo = Substitute.For<IMatchVoteRepository>();
-        repo.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>()));
-        return repo;
-    }
+    private readonly IActionRecorder _recorder = Substitute.For<IActionRecorder>();
 
     [Fact]
     public void NewViewModel_HasTwoDistinctCountries()
     {
         var vm = new MatchViewModel();
+
         vm.Left.ShouldNotBeNull();
         vm.Right.ShouldNotBeNull();
-        vm.Left!.Code.ShouldNotBe(vm.Right!.Code);
+        vm.Left.Code.ShouldNotBe(vm.Right.Code);
     }
 
-    [Fact]
-    public async Task PickLeft_RecordsLeftAsWinner()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Pick_RecordsWinnerAndLoser(bool pickLeft)
     {
-        var repo = EmptyRepository();
-        var vm = new MatchViewModel(repo);
-        var left = vm.Left;
-        var right = vm.Right;
+        var vm = new MatchViewModel(null, _recorder, reveal: TimeSpan.Zero);
+        var winner = (pickLeft ? vm.Left : vm.Right)!.Code;
+        var loser = (pickLeft ? vm.Right : vm.Left)!.Code;
 
-        await ((IAsyncRelayCommand)vm.PickLeftCommand).ExecuteAsync(null);
+        await (pickLeft ? vm.PickLeftCommand : vm.PickRightCommand).ExecuteAsync(null);
 
-        await repo.Received(1).AddVoteAsync(
-            Arg.Is<MatchVote>(v => v.WinnerCode == left!.Code && v.LoserCode == right!.Code),
-            Arg.Any<CancellationToken>());
+        _recorder.Received(1).Record(Arg.Is<MatchVote>(vote => vote.WinnerCode == winner && vote.LoserCode == loser));
         vm.TotalMatches.ShouldBe(1);
+        vm.Choice.ShouldBe(MatchChoice.None);
     }
 
     [Fact]
-    public async Task PickRight_RecordsRightAsWinner()
+    public void Pick_ShowsTheChoice_AndIgnoresMorePicksUntilTheNextPair()
     {
-        var repo = EmptyRepository();
-        var vm = new MatchViewModel(repo);
+        var vm = new MatchViewModel(null, _recorder, reveal: TimeSpan.FromMinutes(5));
         var left = vm.Left;
-        var right = vm.Right;
 
-        await ((IAsyncRelayCommand)vm.PickRightCommand).ExecuteAsync(null);
+        _ = vm.PickLeftCommand.ExecuteAsync(null);
+        _ = vm.PickRightCommand.ExecuteAsync(null);
 
-        await repo.Received(1).AddVoteAsync(
-            Arg.Is<MatchVote>(v => v.WinnerCode == right!.Code && v.LoserCode == left!.Code),
-            Arg.Any<CancellationToken>());
+        vm.IsLeftChosen.ShouldBeTrue();
+        vm.IsRightChosen.ShouldBeFalse();
+        vm.Left.ShouldBe(left);
+        _recorder.Received(1).Record(Arg.Any<MatchVote>());
+    }
+
+    [Fact]
+    public async Task EveryTenthMatch_IsCelebrated()
+    {
+        var vm = new MatchViewModel(null, _recorder, reveal: TimeSpan.Zero);
+        List<Celebration> celebrations = [];
+        vm.Celebrated += (_, e) => celebrations.Add(e);
+
+        for (var i = 0; i < 10; i++)
+            await vm.PickLeftCommand.ExecuteAsync(null);
+
+        celebrations.ShouldHaveSingleItem().Message.ShouldBe("10 matchups!");
     }
 }

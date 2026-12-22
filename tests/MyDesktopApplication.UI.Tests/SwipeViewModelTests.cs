@@ -1,6 +1,6 @@
-using CommunityToolkit.Mvvm.Input;
 using MyDesktopApplication.Core.Entities;
 using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Shared.Services;
 using MyDesktopApplication.Shared.ViewModels;
 using NSubstitute;
 using Shouldly;
@@ -10,53 +10,79 @@ namespace MyDesktopApplication.UI.Tests;
 
 public class SwipeViewModelTests
 {
-    private static ISwipeVoteRepository EmptyRepository()
-    {
-        var repo = Substitute.For<ISwipeVoteRepository>();
-        repo.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>()));
-        return repo;
-    }
+    private readonly IActionRecorder _recorder = Substitute.For<IActionRecorder>();
 
     [Fact]
-    public void NewViewModel_HasCurrentCountry()
+    public void NewViewModel_DealsTwoDifferentCountries()
     {
         var vm = new SwipeViewModel();
+
         vm.Current.ShouldNotBeNull();
+        vm.Next.ShouldNotBeNull();
+        vm.Next.Code.ShouldNotBe(vm.Current.Code);
+        vm.CurrentSummary.ShouldContain(vm.Current.Name);
     }
 
     [Fact]
-    public async Task Like_RecordsLikedVote_AndAdvances()
+    public void Like_RecordsTheVote_AndBringsUpTheNextCard()
     {
-        var repo = EmptyRepository();
-        var vm = new SwipeViewModel(repo);
-        var first = vm.Current;
+        var vm = new SwipeViewModel(null, _recorder);
+        var first = vm.Current!;
+        var second = vm.Next!;
 
-        await ((IAsyncRelayCommand)vm.LikeCommand).ExecuteAsync(null);
+        vm.LikeCommand.Execute(null);
 
-        await repo.Received(1).AddVoteAsync(
-            Arg.Is<SwipeVote>(v => v.CountryCode == first!.Code && v.Liked),
-            Arg.Any<CancellationToken>());
-        vm.TotalSwipes.ShouldBe(1);
+        _recorder.Received(1).Record(Arg.Is<SwipeVote>(vote => vote.CountryCode == first.Code && vote.Liked));
+        vm.Current.ShouldBe(second);
+        vm.Next!.Code.ShouldNotBe(second.Code);
+        vm.CountText.ShouldBe("1 swipe");
     }
 
     [Fact]
-    public async Task Dislike_RecordsDislikedVote()
+    public void Dislike_RecordsTheVote()
     {
-        var repo = EmptyRepository();
-        var vm = new SwipeViewModel(repo);
+        var vm = new SwipeViewModel(null, _recorder);
 
-        await ((IAsyncRelayCommand)vm.DislikeCommand).ExecuteAsync(null);
+        vm.DislikeCommand.Execute(null);
 
-        await repo.Received(1).AddVoteAsync(
-            Arg.Is<SwipeVote>(v => !v.Liked),
-            Arg.Any<CancellationToken>());
+        _recorder.Received(1).Record(Arg.Is<SwipeVote>(vote => !vote.Liked));
     }
 
     [Fact]
-    public void CurrentSummary_ReflectsCurrentCountry()
+    public async Task Initialize_CountsEarlierSwipes()
     {
-        var vm = new SwipeViewModel();
-        vm.CurrentSummary.ShouldContain(vm.Current!.Name);
+        var vm = new SwipeViewModel(Fakes.Swipes(Fakes.Swipe("FRA", true), Fakes.Swipe("DEU", false)));
+
+        await vm.InitializeAsync();
+
+        vm.TotalSwipes.ShouldBe(2);
+        vm.CountText.ShouldBe("2 swipes");
+    }
+
+    [Theory]
+    [InlineData(true, true, FeedbackChannels.Sound | FeedbackChannels.Haptics)]
+    [InlineData(true, false, FeedbackChannels.Sound)]
+    [InlineData(false, true, FeedbackChannels.Haptics)]
+    public void Like_UsesOnlyTheChannelsTurnedOn(bool sound, bool haptics, FeedbackChannels expected)
+    {
+        var service = Substitute.For<IFeedbackService>();
+        var preferences = new AppPreferences { SoundEnabled = sound, HapticsEnabled = haptics };
+        var vm = new SwipeViewModel(null, feedback: new FeedbackPlayer(preferences, service));
+
+        vm.LikeCommand.Execute(null);
+
+        service.Received(1).Play(FeedbackCue.Like, expected);
+    }
+
+    [Fact]
+    public void Like_IsSilent_WhenEverythingIsOff()
+    {
+        var service = Substitute.For<IFeedbackService>();
+        var preferences = new AppPreferences { SoundEnabled = false, HapticsEnabled = false };
+        var vm = new SwipeViewModel(null, feedback: new FeedbackPlayer(preferences, service));
+
+        vm.LikeCommand.Execute(null);
+
+        service.DidNotReceive().Play(Arg.Any<FeedbackCue>(), Arg.Any<FeedbackChannels>());
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Desktop.Views;
 using MyDesktopApplication.Infrastructure;
+using MyDesktopApplication.Infrastructure.Context;
 using MyDesktopApplication.Infrastructure.Observability;
 using MyDesktopApplication.Shared;
 using MyDesktopApplication.Shared.ViewModels;
@@ -12,32 +13,49 @@ namespace MyDesktopApplication.Desktop;
 
 public partial class App : Avalonia.Application
 {
-    private IServiceProvider? _services;
+    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(3);
+
+    private ServiceProvider? _services;
 
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
     }
 
-    public override async void OnFrameworkInitializationCompleted()
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            _services = BuildServices();
+            _services.StartObservability();
+            _services.InitializeDatabase();
+
+            desktop.MainWindow = new MainWindow { DataContext = _services.GetRequiredService<ShellViewModel>() };
+            desktop.Exit += OnExit;
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private static ServiceProvider BuildServices()
     {
         var services = new ServiceCollection();
         services.AddInfrastructure();
         services.AddObservability();
         services.AddSingleton<IFeedbackService, DesktopFeedbackService>();
+        services.AddSingleton<IContextCapturer, DesktopContextCapturer>();
         services.AddCountryQuizApp();
+        return services.BuildServiceProvider();
+    }
 
-        _services = services.BuildServiceProvider();
-        _services.StartObservability();
+    private void OnExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
+    {
+        if (_services is not { } services)
+            return;
 
-        await DependencyInjection.InitializeDatabaseAsync(_services);
-
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var shell = _services.GetRequiredService<ShellViewModel>();
-            desktop.MainWindow = new MainWindow { DataContext = shell };
-        }
-
-        base.OnFrameworkInitializationCompleted();
+        var shell = services.GetRequiredService<ShellViewModel>();
+        Task.Run(shell.FlushAsync).Wait(ExitTimeout);
+        services.Dispose();
+        _services = null;
     }
 }

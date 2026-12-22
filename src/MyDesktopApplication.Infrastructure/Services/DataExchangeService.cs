@@ -1,130 +1,113 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using MyDesktopApplication.Core.Entities;
+using MyDesktopApplication.Core.Exchange;
+using MyDesktopApplication.Core.Identity;
 using MyDesktopApplication.Core.Interfaces;
+using MyDesktopApplication.Core.Serialization;
 using MyDesktopApplication.Infrastructure.Data;
+using MyDesktopApplication.Infrastructure.Observability;
 
 namespace MyDesktopApplication.Infrastructure.Services;
 
 public sealed class DataExchangeService : IDataExchangeService
 {
-    private const int CurrentVersion = 1;
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private readonly IDbContextFactory<AppDbContext> _contexts;
+    private readonly TimeProvider _clock;
+    private readonly IMonotonicIdGenerator _ids;
+    private readonly IGameTelemetry? _telemetry;
+    private readonly ILogger<DataExchangeService> _logger;
 
-    private readonly AppDbContext _context;
-
-    public DataExchangeService(AppDbContext context) => _context = context;
+    public DataExchangeService(
+        IDbContextFactory<AppDbContext> contexts,
+        TimeProvider? clock = null,
+        IMonotonicIdGenerator? ids = null,
+        IGameTelemetry? telemetry = null,
+        ILogger<DataExchangeService>? logger = null)
+    {
+        _contexts = contexts;
+        _clock = clock ?? TimeProvider.System;
+        _ids = ids ?? Uuid7Generator.Shared;
+        _telemetry = telemetry;
+        _logger = logger ?? NullLogger<DataExchangeService>.Instance;
+    }
 
     public async Task<string> ExportAsync(string userId, CancellationToken ct = default)
     {
-        var gameState = await _context.GameStates.AsNoTracking()
-            .FirstOrDefaultAsync(g => g.UserId == userId, ct);
-        var swipes = await _context.SwipeVotes.AsNoTracking()
-            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ToListAsync(ct);
-        var matches = await _context.MatchVotes.AsNoTracking()
-            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ToListAsync(ct);
-
-        var document = new ExportDocument
+        using var activity = AppTelemetry.ActivitySource.StartActivity("History.ExportJson");
+        try
         {
-            Version = CurrentVersion,
-            ExportedAt = DateTime.UtcNow,
+            var document = await BuildAsync(userId, ct);
+            var json = JsonSerializer.Serialize(document, HistoryJson.Indented);
+            activity?.SetTag("export.length", json.Length);
+            _telemetry?.RecordExport(BackupFormat.Json, succeeded: true);
+            return json;
+        }
+        catch (Exception ex)
+        {
+            _telemetry?.RecordExport(BackupFormat.Json, succeeded: false);
+            _logger.LogError(ex, "JSON export failed");
+            throw;
+        }
+    }
+
+    public async Task<ImportOutcome> ImportAsync(string userId, string json, CancellationToken ct = default)
+    {
+        using var activity = AppTelemetry.ActivitySource.StartActivity("History.ImportJson");
+        var outcome = await ImportCoreAsync(userId, json, ct);
+        _telemetry?.RecordImport(BackupFormat.Json, outcome);
+        return outcome;
+    }
+
+    private async Task<ImportOutcome> ImportCoreAsync(string userId, string json, CancellationToken ct)
+    {
+        HistoryBatch batch;
+        try
+        {
+            var document = JsonSerializer.Deserialize<ExportDocument>(json, HistoryJson.Compact);
+            if (document is null || ExportDocumentMapper.GetVersion(document) < 1)
+                return new ImportRejected("This file is not a Country Quiz export.");
+            if (ExportDocumentMapper.GetVersion(document) > ExportDocumentMapper.CurrentVersion)
+                return new ImportRejected("This file was made by a newer version of Country Quiz. Update the app, then try again.");
+            batch = ExportDocumentMapper.ToBatch(document);
+        }
+        catch (Exception ex) when (HistoryJson.IsFormatError(ex))
+        {
+            _logger.LogWarning(ex, "Rejected a JSON import");
+            return new ImportRejected("This file is damaged or is not a Country Quiz export.");
+        }
+
+        await using var context = await _contexts.CreateDbContextAsync(ct);
+        return await HistoryMerger.MergeAsync(context, userId, batch, ct);
+    }
+
+    private async Task<ExportDocument> BuildAsync(string userId, CancellationToken ct)
+    {
+        await using var context = await _contexts.CreateDbContextAsync(ct);
+        var now = _clock.GetUtcNow();
+        var settings = await context.AppSettings.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId, ct);
+        var state = await context.GameStates.AsNoTracking().FirstOrDefaultAsync(g => g.UserId == userId, ct);
+        var answers = await context.QuizAnswers.AsNoTracking()
+            .Where(a => a.UserId == userId).OrderBy(a => a.AnsweredAt).ThenBy(a => a.Id).ToListAsync(ct);
+        var swipes = await context.SwipeVotes.AsNoTracking()
+            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ThenBy(v => v.Id).ToListAsync(ct);
+        var matches = await context.MatchVotes.AsNoTracking()
+            .Where(v => v.UserId == userId).OrderBy(v => v.VotedAt).ThenBy(v => v.Id).ToListAsync(ct);
+
+        return new ExportDocument
+        {
+            FormatVersion = ExportDocumentMapper.CurrentVersion,
+            ExportId = _ids.Next(now),
+            ExportedAt = now,
+            AppVersion = AppTelemetry.ProductVersion,
             UserId = userId,
-            GameState = gameState is null ? null : GameStateDto.From(gameState),
-            SwipeVotes = swipes.Select(s => new SwipeVoteDto { CountryCode = s.CountryCode, Liked = s.Liked, VotedAt = s.VotedAt }).ToList(),
-            MatchVotes = matches.Select(m => new MatchVoteDto { WinnerCode = m.WinnerCode, LoserCode = m.LoserCode, VotedAt = m.VotedAt }).ToList()
+            Settings = ExportDocumentMapper.ToRecord(settings ?? new AppSettings { UserId = userId }),
+            GameState = ExportDocumentMapper.ToRecord(state ?? new GameState { UserId = userId }),
+            QuizAnswers = [.. answers.Select(ExportDocumentMapper.ToRecord)],
+            SwipeVotes = [.. swipes.Select(ExportDocumentMapper.ToRecord)],
+            MatchVotes = [.. matches.Select(ExportDocumentMapper.ToRecord)]
         };
-
-        return JsonSerializer.Serialize(document, Options);
-    }
-
-    public async Task<DataImportResult> ImportAsync(string userId, string json, CancellationToken ct = default)
-    {
-        var document = JsonSerializer.Deserialize<ExportDocument>(json, Options)
-            ?? throw new InvalidDataException("The import file is empty or invalid.");
-
-        var existingSwipes = await _context.SwipeVotes.Where(v => v.UserId == userId).ToListAsync(ct);
-        _context.SwipeVotes.RemoveRange(existingSwipes);
-        var existingMatches = await _context.MatchVotes.Where(v => v.UserId == userId).ToListAsync(ct);
-        _context.MatchVotes.RemoveRange(existingMatches);
-
-        var swipeVotes = document.SwipeVotes ?? [];
-        foreach (var s in swipeVotes)
-            _context.SwipeVotes.Add(new SwipeVote { UserId = userId, CountryCode = s.CountryCode, Liked = s.Liked, VotedAt = s.VotedAt });
-
-        var matchVotes = document.MatchVotes ?? [];
-        foreach (var m in matchVotes)
-            _context.MatchVotes.Add(new MatchVote { UserId = userId, WinnerCode = m.WinnerCode, LoserCode = m.LoserCode, VotedAt = m.VotedAt });
-
-        if (document.GameState is { } stateDto)
-        {
-            var gameState = await _context.GameStates.FirstOrDefaultAsync(g => g.UserId == userId, ct);
-            if (gameState is null)
-            {
-                gameState = new GameState { UserId = userId };
-                _context.GameStates.Add(gameState);
-            }
-            stateDto.ApplyTo(gameState);
-        }
-
-        await _context.SaveChangesAsync(ct);
-        return new DataImportResult(swipeVotes.Count, matchVotes.Count);
-    }
-
-    private sealed class ExportDocument
-    {
-        public int Version { get; set; }
-        public DateTime ExportedAt { get; set; }
-        public string UserId { get; set; } = "default";
-        public GameStateDto? GameState { get; set; }
-        public List<SwipeVoteDto>? SwipeVotes { get; set; }
-        public List<MatchVoteDto>? MatchVotes { get; set; }
-    }
-
-    private sealed class GameStateDto
-    {
-        public int CurrentScore { get; set; }
-        public int HighScore { get; set; }
-        public int CurrentStreak { get; set; }
-        public int BestStreak { get; set; }
-        public int TotalCorrect { get; set; }
-        public int TotalAnswered { get; set; }
-        public QuestionType? SelectedQuestionType { get; set; }
-
-        public static GameStateDto From(GameState state) => new()
-        {
-            CurrentScore = state.CurrentScore,
-            HighScore = state.HighScore,
-            CurrentStreak = state.CurrentStreak,
-            BestStreak = state.BestStreak,
-            TotalCorrect = state.TotalCorrect,
-            TotalAnswered = state.TotalAnswered,
-            SelectedQuestionType = state.SelectedQuestionType
-        };
-
-        public void ApplyTo(GameState state)
-        {
-            state.CurrentScore = CurrentScore;
-            state.HighScore = HighScore;
-            state.CurrentStreak = CurrentStreak;
-            state.BestStreak = BestStreak;
-            state.TotalCorrect = TotalCorrect;
-            state.TotalAnswered = TotalAnswered;
-            state.SelectedQuestionType = SelectedQuestionType;
-            state.UpdatedAt = DateTime.UtcNow;
-        }
-    }
-
-    private sealed class SwipeVoteDto
-    {
-        public string CountryCode { get; set; } = string.Empty;
-        public bool Liked { get; set; }
-        public DateTime VotedAt { get; set; }
-    }
-
-    private sealed class MatchVoteDto
-    {
-        public string WinnerCode { get; set; } = string.Empty;
-        public string LoserCode { get; set; } = string.Empty;
-        public DateTime VotedAt { get; set; }
     }
 }

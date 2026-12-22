@@ -1,0 +1,388 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="AtlasInk" Color="#0D1326"/>
+            <SolidColorBrush x:Key="AtlasSurface" Color="#172040"/>
+            <SolidColorBrush x:Key="AtlasRaised" Color="#222D59"/>
+            <SolidColorBrush x:Key="AtlasLine" Color="#35437C"/>
+            <SolidColorBrush x:Key="AtlasText" Color="#F4F6FF"/>
+            <SolidColorBrush x:Key="AtlasMuted" Color="#B1BBE6"/>
+            <SolidColorBrush x:Key="AtlasSun" Color="#FFC23D"/>
+            <SolidColorBrush x:Key="AtlasSunInk" Color="#141A33"/>
+            <SolidColorBrush x:Key="AtlasMint" Color="#2FE3A0"/>
+            <SolidColorBrush x:Key="AtlasMintDeep" Color="#0F4A46"/>
+            <SolidColorBrush x:Key="AtlasCoral" Color="#FF5C77"/>
+            <SolidColorBrush x:Key="AtlasCoralDeep" Color="#58213F"/>
+            <SolidColorBrush x:Key="AtlasSky" Color="#5BB8FF"/>
+            <SolidColorBrush x:Key="AtlasSilver" Color="#D5DCF5"/>
+            <SolidColorBrush x:Key="AtlasBronze" Color="#E9995A"/>
+            <SolidColorBrush x:Key="AtlasScrim" Color="#D9070A18"/>
+            <SolidColorBrush x:Key="AtlasMeridian" Color="#26FFFFFF"/>
+
+            <LinearGradientBrush x:Key="AtlasSunrise" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#FFD25E" Offset="0"/>
+                <GradientStop Color="#FF9F45" Offset="1"/>
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2FE3A0"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#55EBB4"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#24B982"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0D1326"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#0D1326"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#0D1326"/>
+            <x:Double x:Key="ToggleSwitchThemeMinWidth">44</x:Double>
+
+            <StreamGeometry x:Key="IconQuiz">M12,3 A9,9 0 1 1 11.99,3 Z M15.6,8.4 L13.5,13.5 L8.4,15.6 L10.5,10.5 Z</StreamGeometry>
+            <StreamGeometry x:Key="IconSwipe">M10,4 L18,4 A2,2 0 0 1 20,6 L20,18 A2,2 0 0 1 18,20 L10,20 A2,2 0 0 1 8,18 L8,6 A2,2 0 0 1 10,4 Z M4.5,7 L4.5,17</StreamGeometry>
+            <StreamGeometry x:Key="IconMatch">M4,8 L19,8 M15.5,4.5 L19,8 L15.5,11.5 M20,16 L5,16 M8.5,12.5 L5,16 L8.5,19.5</StreamGeometry>
+            <StreamGeometry x:Key="IconRanks">M3,20 L21,20 M4.5,20 L4.5,13 L9,13 M9,20 L9,7 L15,7 L15,20 M15,10.5 L19.5,10.5 L19.5,20</StreamGeometry>
+            <StreamGeometry x:Key="IconData">M4,6.5 A8,3 0 1 0 20,6.5 A8,3 0 1 0 4,6.5 M4,6.5 L4,17.5 A8,3 0 0 0 20,17.5 L20,6.5 M4,12 A8,3 0 0 0 20,12</StreamGeometry>
+            <StreamGeometry x:Key="IconHeart">M12,20 C5.4,15.6 3,12.2 3,8.8 A4.7,4.7 0 0 1 12,7 A4.7,4.7 0 0 1 21,8.8 C21,12.2 18.6,15.6 12,20 Z</StreamGeometry>
+            <StreamGeometry x:Key="IconCross">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+            <StreamGeometry x:Key="IconChevron">M6,9 L12,15 L18,9</StreamGeometry>
+            <StreamGeometry x:Key="IconPin">M12,21 C7.4,16.4 5,12.9 5,10 A7,7 0 0 1 19,10 C19,12.9 16.6,16.4 12,21 Z M12,7.6 A2.4,2.4 0 1 1 11.99,7.6 Z</StreamGeometry>
+            <StreamGeometry x:Key="IconPulse">M3,12 L7,12 L10,5 L14,19 L17,12 L21,12</StreamGeometry>
+            <StreamGeometry x:Key="IconBattery">M5,8 L16,8 A2,2 0 0 1 18,10 L18,14 A2,2 0 0 1 16,16 L5,16 A2,2 0 0 1 3,14 L3,10 A2,2 0 0 1 5,8 Z M21,11 L21,13 M6.5,11 L6.5,13 M10,11 L10,13</StreamGeometry>
+            <StreamGeometry x:Key="IconSignal">M5,19 L5,16 M10,19 L10,12 M15,19 L15,8 M20,19 L20,4</StreamGeometry>
+            <StreamGeometry x:Key="IconSound">M4,10 L4,14 L8,14 L13,18 L13,6 L8,10 Z M16.5,9 A4.2,4.2 0 0 1 16.5,15 M19,6.5 A8,8 0 0 1 19,17.5</StreamGeometry>
+            <StreamGeometry x:Key="IconHaptics">M9,4 L15,4 A1.5,1.5 0 0 1 16.5,5.5 L16.5,18.5 A1.5,1.5 0 0 1 15,20 L9,20 A1.5,1.5 0 0 1 7.5,18.5 L7.5,5.5 A1.5,1.5 0 0 1 9,4 Z M4,9 L4,15 M20,9 L20,15</StreamGeometry>
+            <StreamGeometry x:Key="IconMotion">M15.5,7 A5,5 0 1 1 15.49,7 Z M3,9 L7.5,9 M3,12 L6,12 M3,15 L7.5,15</StreamGeometry>
+            <StreamGeometry x:Key="IconExport">M12,15 L12,4 M8,8 L12,4 L16,8 M5,14 L5,20 L19,20 L19,14</StreamGeometry>
+            <StreamGeometry x:Key="IconImport">M12,4 L12,15 M8,11 L12,15 L16,11 M5,14 L5,20 L19,20 L19,14</StreamGeometry>
+            <StreamGeometry x:Key="IconTrash">M5,7 L19,7 M10,7 L10,4 L14,4 L14,7 M7,7 L8,20 L16,20 L17,7 M10.5,11 L10.5,16 M13.5,11 L13.5,16</StreamGeometry>
+            <StreamGeometry x:Key="IconFlame">M12,21 C8,21 5.5,18.4 5.5,15 C5.5,11.5 8,10 8.5,6.5 C10,7.5 10.8,8.6 11,10 C12.6,8.2 13,5.8 12.4,3 C16,5.2 18.5,9.5 18.5,14.5 C18.5,18.4 16,21 12,21 Z</StreamGeometry>
+
+            <ControlTheme x:Key="AtlasButton" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource AtlasRaised}"/>
+                <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource AtlasLine}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="Padding" Value="18,12"/>
+                <Setter Property="MinHeight" Value="48"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="RenderTransform" Value="scale(1)"/>
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09"/>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.12"/>
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Opacity" Value="0.9"/>
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.96)"/>
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Style>
+                <Style Selector="^.primary">
+                    <Setter Property="Background" Value="{StaticResource AtlasSunrise}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasSun}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasSunInk}"/>
+                </Style>
+                <Style Selector="^.like">
+                    <Setter Property="Background" Value="{StaticResource AtlasMintDeep}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasMint}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasMint}"/>
+                </Style>
+                <Style Selector="^.nope">
+                    <Setter Property="Background" Value="{StaticResource AtlasCoralDeep}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasCoral}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                </Style>
+                <Style Selector="^.quiet">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasMuted}"/>
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="AtlasCardButton" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource AtlasSurface}"/>
+                <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource AtlasLine}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+                <Setter Property="CornerRadius" Value="24"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="RenderTransform" Value="scale(1)"/>
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut"/>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Card"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                BoxShadow="0 10 26 -6 #80030614">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.16"/>
+                                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+                                    <BrushTransition Property="Background" Duration="0:0:0.16"/>
+                                </Transitions>
+                            </Border.Transitions>
+                            <Panel>
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  CornerRadius="22"
+                                                  ClipToBounds="True"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Border x:Name="Flash"
+                                        Background="{StaticResource AtlasMint}"
+                                        CornerRadius="22"
+                                        IsHitTestVisible="False"
+                                        Opacity="0">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.14"/>
+                                        </Transitions>
+                                    </Border.Transitions>
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="RenderTransform" Value="translateY(-4px) scale(1.01)"/>
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#Card">
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasSun}"/>
+                    <Setter Property="BoxShadow" Value="0 14 38 0 #66FFC23D"/>
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.97)"/>
+                </Style>
+                <Style Selector="^.chosen">
+                    <Setter Property="RenderTransform" Value="scale(1.02)"/>
+                </Style>
+                <Style Selector="^.chosen /template/ Border#Card">
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasMint}"/>
+                    <Setter Property="BoxShadow" Value="0 10 44 2 #882FE3A0"/>
+                </Style>
+                <Style Selector="^.chosen /template/ Border#Flash">
+                    <Setter Property="Opacity" Value="0.22"/>
+                </Style>
+                <Style Selector="^.passed">
+                    <Setter Property="Opacity" Value="0.4"/>
+                    <Setter Property="RenderTransform" Value="scale(0.95)"/>
+                </Style>
+                <Style Selector="^.correct /template/ Border#Card">
+                    <Setter Property="Background" Value="{StaticResource AtlasMintDeep}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasMint}"/>
+                    <Setter Property="BoxShadow" Value="0 8 32 0 #662FE3A0"/>
+                </Style>
+                <Style Selector="^.wrong /template/ Border#Card">
+                    <Setter Property="Background" Value="{StaticResource AtlasCoralDeep}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasCoral}"/>
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="AtlasRowButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                <Setter Property="Padding" Value="12,10"/>
+                <Setter Property="MinHeight" Value="64"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          CornerRadius="14"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource AtlasRaised}"/>
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="AtlasNavButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource AtlasMuted}"/>
+                <Setter Property="CornerRadius" Value="16"/>
+                <Setter Property="MinHeight" Value="58"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                </Style>
+                <Style Selector="^.active">
+                    <Setter Property="Background" Value="{StaticResource AtlasRaised}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasSun}"/>
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="AtlasChip" TargetType="RadioButton">
+                <Setter Property="Background" Value="{StaticResource AtlasSurface}"/>
+                <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource AtlasLine}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="20"/>
+                <Setter Property="Padding" Value="16,0"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasSun}"/>
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="Background" Value="{StaticResource AtlasSun}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AtlasSun}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AtlasSunInk}"/>
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Black"/>
+        <Setter Property="LetterSpacing" Value="-0.5"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+    </Style>
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.note">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasMuted}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.figure">
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="FontWeight" Value="Black"/>
+        <Setter Property="Foreground" Value="{StaticResource AtlasText}"/>
+    </Style>
+
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource AtlasSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AtlasLine}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Padding" Value="18"/>
+    </Style>
+    <Style Selector="Border.pill">
+        <Setter Property="Background" Value="{StaticResource AtlasRaised}"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Path.icon">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="Stroke" Value="{StaticResource AtlasMuted}"/>
+        <Setter Property="StrokeThickness" Value="1.9"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.active Path.icon">
+        <Setter Property="Stroke" Value="{StaticResource AtlasSun}"/>
+    </Style>
+    <Style Selector="Button.like Path.icon">
+        <Setter Property="Stroke" Value="{StaticResource AtlasMint}"/>
+    </Style>
+    <Style Selector="Button.nope Path.icon">
+        <Setter Property="Stroke" Value="{StaticResource AtlasCoral}"/>
+    </Style>
+
+    <Style Selector="Grid.calm Button:pointerover">
+        <Setter Property="RenderTransform" Value="scale(1)"/>
+    </Style>
+    <Style Selector="Grid.calm Button:pressed">
+        <Setter Property="RenderTransform" Value="scale(1)"/>
+    </Style>
+    <Style Selector="Grid.calm Button.chosen">
+        <Setter Property="RenderTransform" Value="scale(1)"/>
+    </Style>
+    <Style Selector="Grid.calm Button.passed">
+        <Setter Property="RenderTransform" Value="scale(1)"/>
+    </Style>
+</Styles>

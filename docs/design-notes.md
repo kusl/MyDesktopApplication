@@ -1,15 +1,51 @@
 # Design notes
 
-How the two preference games work, and why they are built the way they are.
+How the games, the data and the screens work, and why they are built the way they are.
 
 ## Data model
 
-Two append-only tables record raw events, never aggregates:
+Three append-only tables record raw events, never aggregates:
 
-- `SwipeVotes` — one row per swipe: country code, liked (yes/no), timestamp.
-- `MatchVotes` — one row per head-to-head pick: winner code, loser code, timestamp.
+- `QuizAnswers`: topic, both countries, the selected and the correct one, right or wrong.
+- `SwipeVotes`: country and liked (yes/no).
+- `MatchVotes`: winner and loser.
 
-Leaderboards are **derived** from these events, so nothing can drift out of sync, exports are a faithful copy of history, and imports rebuild the standings exactly. Both tables are added to existing databases at startup without a migration (`AppDbInitializer` runs `CREATE TABLE IF NOT EXISTS` on SQLite only), so upgrades keep prior quiz progress.
+Every event has a UUIDv7 id, a UTC timestamp and a context snapshot. Leaderboards are **derived** from these events, so nothing can drift out of sync, exports are a faithful copy of history, and imports rebuild the standings exactly.
+
+`GameStates` keeps what events cannot tell: the current game, the high score, the best streak and the chosen topic. Lifetime totals are the events plus `LegacyCorrect` / `LegacyAnswered`, which hold answers given before they were stored one by one. `AppSettings` holds the switches on the Data screen.
+
+### Ids and timestamps
+
+`Uuid7Generator` puts a 12-bit counter in `rand_a`. Within one millisecond, or when the clock steps back, the counter goes up instead of the id going down. If it overflows, the next id borrows the next millisecond.
+
+All timestamps are `DateTimeOffset` in UTC, stored and exported as `yyyy-MM-ddTHH:mm:ss.fffffffZ`. The text sorts in time order, so SQLite can index it directly.
+
+### Upgrades
+
+`SchemaUpgrader` runs once per database in one transaction. It adds missing tables and columns, rewrites old timestamps with a `Z`, and replaces old random ids. The replacement ids are computed from the content of the record, so an old JSON export and an upgraded database give the same record the same id, and importing one into the other adds no duplicates.
+
+## Backup and merge
+
+Both formats go through the same `HistoryMerger`: insert events whose id is not known yet, then let `GameStateReconciler` recompute the totals. High score and best streak take the higher value. Everything happens in one transaction.
+
+- **JSON** (format version 2) carries metadata, settings, game state, all events and their context. Version 1 files are still accepted.
+- **SQLite** export uses `VACUUM INTO`, which gives one clean file without touching the live database. Import works on a temporary copy: check the header, run `PRAGMA quick_check`, check version and schema, upgrade the copy if it is old, then merge.
+
+Both return an `ImportOutcome` union, so every caller has to handle the rejected case. A backup's settings are included for reference, but an import does not change the settings on the device.
+
+## Context capture
+
+A snapshot has four groups: location, ten sensors, battery and network. Each reading carries a `CaptureStatus`, and it has values only when the status is `Captured`. The constructors enforce this, so missing data can never look like a zero.
+
+`ContextSnapshotProvider` keeps this away from the player:
+
+- Location is prefetched when a game screen opens and reused for up to five minutes.
+- Sensors are sampled once with an 800 ms limit, and the listeners are removed right after.
+- Taps that arrive while a snapshot is being taken share it.
+- `ActionRecorder` takes the event immediately and saves it in the background, in order. Going to the background or closing the app cuts a waiting capture short instead of losing the event.
+- A failed save shows a notice on screen.
+
+Snapshots are stored as one JSON column, which SQLite can query with `json_extract`.
 
 ## Swipe ranking (recency-weighted)
 
@@ -39,9 +75,24 @@ Elo is self-correcting: a country you keep picking rises, one you keep rejecting
 Questions are not uniform random:
 
 - **Swipe** shows the countries you have seen least recently (and never-seen first), with randomness inside that pool, so coverage is broad and nothing repeats back-to-back. `CountrySelector.NextSwipe`.
-- **Match** picks the least-rated country first, then an opponent close to it in current Elo, so matchups stay meaningful instead of lopsided. `CountrySelector.NextMatch`.
+- **Match** picks the least-played country first, then an opponent close to it in current Elo, so matchups stay meaningful instead of lopsided. `CountrySelector.NextMatch`.
 
-All four services are in `MyDesktopApplication.Core` with no UI or IO dependencies, and are unit-tested with seeded randomness.
+The ranking and selection functions are in `MyDesktopApplication.Core` with no UI or IO dependencies, and are unit-tested with seeded randomness.
+
+## Screens and motion
+
+The look is a night atlas: deep navy, a warm sun accent, and meridian lines drawn in code. Colours, icons and control themes live in `Styles/AppTheme.axaml`.
+
+- `SwipeCard` runs a small spring simulation. Drag distance sets the tilt, the shadow and the opacity of the LIKE and NOPE stamps. Buttons and arrow keys launch the same flight as a drag.
+- `VersusPanel` puts two cards side by side when there is room, and stacks them when there is not.
+- `CelebrationCanvas` draws sparks and a banner. `Reveal` animates expanding rows. Both share `FrameLoop`, which stops as soon as nothing moves.
+- Quiz topics are radio buttons with their own theme, because a list box brings its own selection line.
+
+**Reduce motion** removes tilt, sparks, shaking and scaling, and keeps short fades.
+
+## Telemetry
+
+OpenTelemetry counts questions, answers, swipes, matchups, context captures by status, exports, imports, setting changes and failed saves. It records statuses and counts only, never locations, sensor values or file names.
 
 ## Releases
 

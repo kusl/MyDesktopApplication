@@ -12,7 +12,7 @@ public static class EloRatingService
     {
         var ratings = new Dictionary<string, double>();
 
-        foreach (var vote in votes.OrderBy(v => v.VotedAt))
+        foreach (var vote in votes.OrderBy(v => v.VotedAt).ThenBy(v => v.Id))
             Apply(ratings, vote.WinnerCode, vote.LoserCode);
 
         return ratings;

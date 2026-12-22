@@ -71,11 +71,8 @@ public class GameStateTests
         state.RecordAnswer(false);
         state.RecordAnswer(true);
 
-        // 3 correct out of 4 = 0.75 accuracy
         state.Accuracy.ShouldBe(0.75, tolerance: 0.01);
 
-        // AccuracyPercentage returns double (75.0), not string "75%"
-        // Fix: Compare as double
         state.AccuracyPercentage.ShouldBe(75.0, tolerance: 0.1);
     }
 }

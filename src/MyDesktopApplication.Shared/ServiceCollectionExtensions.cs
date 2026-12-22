@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Shared.Services;
 using MyDesktopApplication.Shared.ViewModels;
 
@@ -8,13 +9,16 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddCountryQuizApp(this IServiceCollection services)
     {
-        services.AddSingleton<FeedbackSettings>();
-        services.AddTransient<CountryQuizViewModel>();
-        services.AddTransient<SwipeViewModel>();
-        services.AddTransient<MatchViewModel>();
-        services.AddTransient<RanksViewModel>();
-        services.AddTransient<SettingsViewModel>();
-        services.AddTransient<ShellViewModel>();
+        services.AddSingleton<AppPreferences>();
+        services.AddSingleton<ICaptureConsent>(provider => provider.GetRequiredService<AppPreferences>());
+        services.AddSingleton<FeedbackPlayer>();
+
+        services.AddSingleton<CountryQuizViewModel>();
+        services.AddSingleton<SwipeViewModel>();
+        services.AddSingleton<MatchViewModel>();
+        services.AddSingleton<RanksViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<ShellViewModel>();
         return services;
     }
 }

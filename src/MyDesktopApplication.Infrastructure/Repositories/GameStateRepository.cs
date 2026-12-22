@@ -8,63 +8,50 @@ using MyDesktopApplication.Infrastructure.Observability;
 
 namespace MyDesktopApplication.Infrastructure.Repositories;
 
-public class GameStateRepository : Repository<GameState>, IGameStateRepository
+public sealed class GameStateRepository : IGameStateRepository
 {
+    private readonly IDbContextFactory<AppDbContext> _contexts;
     private readonly ILogger<GameStateRepository> _logger;
 
-    public GameStateRepository(AppDbContext context, ILogger<GameStateRepository>? logger = null)
-        : base(context)
+    public GameStateRepository(IDbContextFactory<AppDbContext> contexts, ILogger<GameStateRepository>? logger = null)
     {
+        _contexts = contexts;
         _logger = logger ?? NullLogger<GameStateRepository>.Instance;
     }
 
     public async Task<GameState> GetOrCreateAsync(string userId, CancellationToken ct = default)
     {
         using var activity = AppTelemetry.ActivitySource.StartActivity("GameState.GetOrCreate");
-        activity?.SetTag("user.id", userId);
 
-        var state = await DbSet.FirstOrDefaultAsync(g => g.UserId == userId, ct);
-        if (state == null)
+        await using var context = await _contexts.CreateDbContextAsync(ct);
+        var state = await context.GameStates.AsNoTracking().FirstOrDefaultAsync(g => g.UserId == userId, ct);
+        activity?.SetTag("gamestate.created", state is null);
+        if (state is not null)
         {
-            state = new GameState { UserId = userId };
-            await AddAsync(state, ct);
-            activity?.SetTag("gamestate.created", true);
-            _logger.LogInformation("Created new game state for user {UserId}", userId);
-        }
-        else
-        {
-            activity?.SetTag("gamestate.created", false);
-            _logger.LogDebug("Loaded game state for user {UserId} with score {Score}", userId, state.CurrentScore);
+            _logger.LogDebug("Loaded game state with score {Score}", state.CurrentScore);
+            return state;
         }
 
+        state = new GameState { UserId = userId };
+        context.GameStates.Add(state);
+        await context.SaveChangesAsync(ct);
+        _logger.LogInformation("Created a new game state");
         return state;
-    }
-
-    public async Task<GameState?> GetByUserIdAsync(string userId, CancellationToken ct = default)
-    {
-        return await DbSet.FirstOrDefaultAsync(g => g.UserId == userId, ct);
     }
 
     public async Task SaveAsync(GameState gameState, CancellationToken ct = default)
     {
-        if (gameState.Id == Guid.Empty)
-        {
-            await AddAsync(gameState, ct);
-        }
-        else
-        {
-            await UpdateAsync(gameState, ct);
-        }
+        await using var context = await _contexts.CreateDbContextAsync(ct);
+        await UpsertAsync(context, gameState, ct);
+        await context.SaveChangesAsync(ct);
     }
 
-    public async Task ResetAsync(string userId, CancellationToken ct = default)
+    internal static async Task UpsertAsync(AppDbContext context, GameState gameState, CancellationToken ct)
     {
-        using var activity = AppTelemetry.ActivitySource.StartActivity("GameState.Reset");
-        activity?.SetTag("user.id", userId);
-
-        var state = await GetOrCreateAsync(userId, ct);
-        state.Reset();
-        await UpdateAsync(state, ct);
-        _logger.LogInformation("Reset game state for user {UserId}", userId);
+        var stored = await context.GameStates.FirstOrDefaultAsync(g => g.UserId == gameState.UserId, ct);
+        if (stored is null)
+            context.GameStates.Add(gameState);
+        else
+            stored.CopyFrom(gameState);
     }
 }

@@ -1,60 +1,78 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using MyDesktopApplication.Shared.Controls;
 using MyDesktopApplication.Shared.ViewModels;
 
 namespace MyDesktopApplication.Shared.Views;
 
 public partial class SwipeView : UserControl
 {
-    private const double Threshold = 110;
+    private const double SecondCardScale = 0.95;
+    private const double ThirdCardScale = 0.90;
+    private const double SecondCardDrop = 12;
+    private const double ThirdCardDrop = 22;
 
-    private readonly TranslateTransform _translate = new();
-    private Border? _card;
-    private bool _dragging;
-    private double _startX;
+    private readonly ScaleTransform _secondScale = new();
+    private readonly TranslateTransform _secondDrop = new();
+    private readonly ScaleTransform _thirdScale = new();
+    private readonly TranslateTransform _thirdDrop = new();
 
     public SwipeView()
     {
         InitializeComponent();
-        _card = this.FindControl<Border>("SwipeCard");
-        if (_card is not null)
+
+        SecondCard.RenderTransform = new TransformGroup { Children = { _secondScale, _secondDrop } };
+        ThirdCard.RenderTransform = new TransformGroup { Children = { _thirdScale, _thirdDrop } };
+        ArrangeDeck(0);
+
+        Card.PropertyChanged += OnCardPropertyChanged;
+        Card.Committed += OnCommitted;
+        NopeButton.Click += (_, _) => Card.Commit(SwipeDirection.Nope);
+        LikeButton.Click += (_, _) => Card.Commit(SwipeDirection.Like);
+        KeyboardShortcuts.Attach(this, OnShortcut);
+    }
+
+    private void OnCardPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == SwipeCard.ProgressProperty)
+            ArrangeDeck(Card.Progress);
+    }
+
+    private void ArrangeDeck(double progress)
+    {
+        _secondScale.ScaleX = _secondScale.ScaleY = Between(SecondCardScale, 1, progress);
+        _secondDrop.Y = Between(SecondCardDrop, 0, progress);
+        _thirdScale.ScaleX = _thirdScale.ScaleY = Between(ThirdCardScale, SecondCardScale, progress);
+        _thirdDrop.Y = Between(ThirdCardDrop, SecondCardDrop, progress);
+    }
+
+    private static double Between(double from, double to, double share) => from + ((to - from) * share);
+
+    private void OnCommitted(object? sender, SwipeDirection direction)
+    {
+        if (DataContext is not SwipeViewModel viewModel)
+            return;
+
+        if (direction == SwipeDirection.Like)
+            viewModel.LikeCommand.Execute(null);
+        else
+            viewModel.DislikeCommand.Execute(null);
+    }
+
+    private bool OnShortcut(Key key)
+    {
+        switch (key)
         {
-            _card.RenderTransform = _translate;
-            _card.PointerPressed += OnPointerPressed;
-            _card.PointerMoved += OnPointerMoved;
-            _card.PointerReleased += OnPointerReleased;
+            case Key.Left:
+                Card.Commit(SwipeDirection.Nope);
+                return true;
+            case Key.Right:
+                Card.Commit(SwipeDirection.Like);
+                return true;
+            default:
+                return false;
         }
-    }
-
-    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        _dragging = true;
-        _startX = e.GetPosition(this).X;
-        e.Pointer.Capture(_card);
-    }
-
-    private void OnPointerMoved(object? sender, PointerEventArgs e)
-    {
-        if (!_dragging)
-            return;
-        _translate.X = e.GetPosition(this).X - _startX;
-    }
-
-    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (!_dragging)
-            return;
-        _dragging = false;
-        var dx = _translate.X;
-        _translate.X = 0;
-        e.Pointer.Capture(null);
-
-        if (DataContext is not SwipeViewModel vm)
-            return;
-        if (dx >= Threshold)
-            vm.LikeCommand.Execute(null);
-        else if (dx <= -Threshold)
-            vm.DislikeCommand.Execute(null);
     }
 }

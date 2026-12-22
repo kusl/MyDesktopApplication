@@ -4,5 +4,6 @@
              RequestedThemeVariant="Dark">
     <Application.Styles>
         <Fluent2Theme />
+        <StyleInclude Source="avares://MyDesktopApplication.Shared/Styles/AppTheme.axaml" />
     </Application.Styles>
 </Application>

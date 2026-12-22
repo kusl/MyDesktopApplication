@@ -1,63 +1,81 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDesktopApplication.Shared.ViewModels"
+             xmlns:controls="using:MyDesktopApplication.Shared.Controls"
              x:Class="MyDesktopApplication.Shared.Views.SwipeView"
              x:DataType="vm:SwipeViewModel">
 
     <UserControl.Styles>
-        <Style Selector="Button.vote">
-            <Setter Property="MinHeight" Value="64"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="FontSize" Value="24"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="RenderTransform" Value="scale(1)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
-                </Transitions>
-            </Setter>
+        <Style Selector="Border.stamp">
+            <Setter Property="BorderThickness" Value="4"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="Margin" Value="20,22"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
         </Style>
-        <Style Selector="Button.vote:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.95)"/>
+        <Style Selector="Border.stamp TextBlock">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="LetterSpacing" Value="2"/>
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto" Margin="16,12" HorizontalAlignment="Center" MaxWidth="560">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20,16" MaxWidth="520">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="Swipe the world"/>
+            <Border Grid.Column="1" Classes="pill">
+                <TextBlock Classes="caption" Text="{Binding CountText}"/>
+            </Border>
+        </Grid>
 
-        <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
-            <TextBlock Text="Swipe the world" FontSize="20" FontWeight="Bold" Foreground="White"/>
-            <TextBlock Text="{Binding CountText}" FontSize="13" Foreground="#94a3b8"/>
-        </StackPanel>
+        <Panel x:Name="Deck" Grid.Row="1" Margin="0,16,0,26" MaxHeight="620">
+            <Border x:Name="ThirdCard" Classes="card" CornerRadius="26" Opacity="0.55" RenderTransformOrigin="50%,100%"/>
 
-        <Border x:Name="SwipeCard" Grid.Row="1"
-                Background="#1e293b" CornerRadius="18" Padding="22"
-                BorderBrush="#334155" BorderThickness="1"
-                VerticalAlignment="Center">
-            <StackPanel Spacing="12">
-                <TextBlock Text="{Binding Current.Flag}" FontSize="76" HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding Current.Name}" FontSize="26" FontWeight="Bold"
-                           Foreground="White" TextAlignment="Center" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding Current.Continent}" FontSize="14" Foreground="#60a5fa"
-                           TextAlignment="Center"/>
-                <Border Background="#0f172a" CornerRadius="10" Padding="14">
-                    <TextBlock Text="{Binding CurrentSummary}" FontSize="13" Foreground="#cbd5e1"
-                               TextWrapping="Wrap" LineHeight="20"/>
-                </Border>
-            </StackPanel>
-        </Border>
+            <Border x:Name="SecondCard" Classes="card" Padding="0" CornerRadius="26" RenderTransformOrigin="50%,100%">
+                <controls:CountryCard Country="{Binding Next}"/>
+            </Border>
 
-        <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
-            <Grid ColumnDefinitions="*,12,*">
-                <Button Grid.Column="0" Classes="vote" Command="{Binding DislikeCommand}"
-                        Background="#7f1d1d" Foreground="White" Content="&#x1F44E;  Nope"/>
-                <Button Grid.Column="2" Classes="vote" Command="{Binding LikeCommand}"
-                        Background="#166534" Foreground="White" Content="&#x1F44D;  Like"/>
-            </Grid>
-            <TextBlock Text="Drag the card left or right, or use the buttons."
-                       FontSize="11" Foreground="#64748b" TextAlignment="Center"/>
-        </StackPanel>
+            <controls:SwipeCard x:Name="Card"
+                                ReduceMotion="{Binding Preferences.ReduceMotion}"
+                                Background="{StaticResource AtlasSurface}"
+                                BorderBrush="{StaticResource AtlasLine}"
+                                BorderThickness="1"
+                                CornerRadius="26"
+                                Cursor="Hand"
+                                AutomationProperties.Name="{Binding CurrentSummary}">
+                <Panel>
+                    <controls:CountryCard Country="{Binding Current}"/>
+
+                    <Border Classes="stamp" HorizontalAlignment="Left" BorderBrush="{StaticResource AtlasMint}"
+                            Background="#A60D1326" RenderTransform="rotate(-14deg)"
+                            Opacity="{Binding #Card.LikeOpacity}">
+                        <TextBlock Text="LIKE" Foreground="{StaticResource AtlasMint}"/>
+                    </Border>
+                    <Border Classes="stamp" HorizontalAlignment="Right" BorderBrush="{StaticResource AtlasCoral}"
+                            Background="#A60D1326" RenderTransform="rotate(14deg)"
+                            Opacity="{Binding #Card.NopeOpacity}">
+                        <TextBlock Text="NOPE" Foreground="{StaticResource AtlasCoral}"/>
+                    </Border>
+                </Panel>
+            </controls:SwipeCard>
+        </Panel>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="14">
+            <Button x:Name="NopeButton" Theme="{StaticResource AtlasButton}" Classes="nope silent" MinHeight="60"
+                    CornerRadius="20" AutomationProperties.Name="Nope">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="icon" Data="{StaticResource IconCross}"/>
+                    <TextBlock Text="Nope" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="LikeButton" Grid.Column="1" Theme="{StaticResource AtlasButton}" Classes="like silent" MinHeight="60"
+                    CornerRadius="20" AutomationProperties.Name="Like">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="icon" Data="{StaticResource IconHeart}"/>
+                    <TextBlock Text="Like" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
     </Grid>
 </UserControl>

@@ -1,4 +1,3 @@
-using MyDesktopApplication.Core.Entities;
 using MyDesktopApplication.Core.Interfaces;
 using MyDesktopApplication.Shared.ViewModels;
 using NSubstitute;
@@ -10,46 +9,42 @@ namespace MyDesktopApplication.UI.Tests;
 public class RanksViewModelTests
 {
     [Fact]
-    public async Task RefreshAsync_BuildsRowsRankedByPreference()
+    public async Task Refresh_BuildsRowsRankedByPreference()
     {
-        var now = DateTime.UtcNow;
-        var swipe = Substitute.For<ISwipeVoteRepository>();
-        swipe.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>
-            {
-                new() { CountryCode = "FRA", Liked = true, VotedAt = now },
-                new() { CountryCode = "DEU", Liked = false, VotedAt = now }
-            }));
+        var vm = new RanksViewModel(
+            Fakes.Swipes(Fakes.Swipe("DEU", false), Fakes.Swipe("FRA", true)),
+            Fakes.Matches(Fakes.Match("FRA", "DEU")));
 
-        var match = Substitute.For<IMatchVoteRepository>();
-        match.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>
-            {
-                new() { WinnerCode = "FRA", LoserCode = "DEU", VotedAt = now }
-            }));
-
-        var vm = new RanksViewModel(swipe, match);
         await vm.RefreshAsync();
 
-        vm.SwipeRows.Count.ShouldBe(2);
-        vm.SwipeRows[0].Country.Code.ShouldBe("FRA");
         vm.SwipeEmpty.ShouldBeFalse();
-
-        vm.MatchRows.Count.ShouldBe(2);
-        vm.MatchRows[0].Country.Code.ShouldBe("FRA");
+        vm.SwipeRows.Select(row => row.Country.Code).ShouldBe(["FRA", "DEU"]);
+        vm.SwipeRows[0].Detail.ShouldBe("1 like · 0 dislikes");
+        vm.SwipeRows[0].IsGold.ShouldBeTrue();
+        vm.SwipeRows[1].IsSilver.ShouldBeTrue();
+        vm.MatchRows.Select(row => row.Country.Code).ShouldBe(["FRA", "DEU"]);
+        vm.MatchRows[0].Detail.ShouldBe("won 1 of 1");
+        vm.MatchRows[1].Detail.ShouldBe("won 0 of 1");
     }
 
     [Fact]
-    public async Task RefreshAsync_EmptyWhenNoVotes()
+    public async Task Refresh_ScalesEveryMeterBetweenZeroAndOne()
     {
-        var swipe = Substitute.For<ISwipeVoteRepository>();
-        swipe.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<SwipeVote>>(new List<SwipeVote>()));
-        var match = Substitute.For<IMatchVoteRepository>();
-        match.GetForUserAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<MatchVote>>(new List<MatchVote>()));
+        var vm = new RanksViewModel(
+            Fakes.Swipes(Fakes.Swipe("DEU", false), Fakes.Swipe("FRA", true), Fakes.Swipe("JPN", true)),
+            Fakes.Matches());
 
-        var vm = new RanksViewModel(swipe, match);
+        await vm.RefreshAsync();
+
+        vm.SwipeRows[0].Share.ShouldBe(1);
+        vm.SwipeRows.ShouldAllBe(row => row.Share > 0 && row.Share <= 1);
+    }
+
+    [Fact]
+    public async Task Refresh_IsEmptyWithoutVotes()
+    {
+        var vm = new RanksViewModel(Fakes.Swipes(), Fakes.Matches());
+
         await vm.RefreshAsync();
 
         vm.SwipeEmpty.ShouldBeTrue();
@@ -57,14 +52,37 @@ public class RanksViewModelTests
     }
 
     [Fact]
+    public async Task Activate_WaitsForUnsavedVotes()
+    {
+        var recorder = Substitute.For<IActionRecorder>();
+
+        await new RanksViewModel(Fakes.Swipes(), Fakes.Matches(), recorder).ActivateAsync();
+
+        await recorder.Received(1).FlushAsync();
+    }
+
+    [Fact]
     public void ShowMatchTab_TogglesView()
     {
-        var vm = new RanksViewModel(null, null);
+        var vm = new RanksViewModel();
         vm.ShowSwipe.ShouldBeTrue();
 
         vm.ShowMatchTabCommand.Execute(null);
 
         vm.ShowSwipe.ShouldBeFalse();
         vm.ShowMatch.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Toggle_ExpandsOneRowWithEveryFact()
+    {
+        var vm = new RanksViewModel(Fakes.Swipes(Fakes.Swipe("DEU", false), Fakes.Swipe("FRA", true)), Fakes.Matches());
+        await vm.RefreshAsync();
+
+        vm.SwipeRows[0].ToggleCommand.Execute(null);
+
+        vm.SwipeRows[0].IsExpanded.ShouldBeTrue();
+        vm.SwipeRows[1].IsExpanded.ShouldBeFalse();
+        vm.SwipeRows[0].Facts.Count.ShouldBe(8);
     }
 }
