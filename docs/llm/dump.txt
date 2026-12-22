@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Tue Dec 22 10:08:10 AM EST 2026
+Generated: Tue Dec 22 10:28:02 AM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -177,6 +177,7 @@ DIRECTORY STRUCTURE:
 │       ├── Audio
 │       │   └── ToneSynthesizer.cs
 │       ├── Controls
+│       │   ├── CardVerdict.cs
 │       │   ├── CelebrationCanvas.cs
 │       │   ├── ConfirmOverlay.axaml
 │       │   ├── ConfirmOverlay.axaml.cs
@@ -187,7 +188,6 @@ DIRECTORY STRUCTURE:
 │       │   ├── Meter.cs
 │       │   ├── Reveal.cs
 │       │   ├── SwipeCard.cs
-│       │   ├── SwipeDirection.cs
 │       │   ├── VersusBadge.cs
 │       │   └── VersusPanel.cs
 │       ├── Converters
@@ -1964,7 +1964,7 @@ SIZE: 1.85 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Android/AndroidPermissionService.cs
-SIZE: 2.45 KB
+SIZE: 2.36 KB
 ================================================================================
 
 using Android.Content;
@@ -1980,7 +1980,6 @@ namespace MyDesktopApplication.Android;
 public sealed class AndroidPermissionService : IPermissionService
 {
     private const int RequestCode = 7301;
-    private const int ActivityRecognitionApi = 29;
 
     public bool IsSupported => true;
 
@@ -1991,7 +1990,7 @@ public sealed class AndroidPermissionService : IPermissionService
     public static bool HasLocation => HasFineLocation || IsGranted(Permissions.AccessCoarseLocation);
 
     public static bool HasActivityRecognition
-        => !OperatingSystem.IsAndroidVersionAtLeast(ActivityRecognitionApi) || IsGranted(Permissions.ActivityRecognition);
+        => !OperatingSystem.IsAndroidVersionAtLeast(29) || IsGranted(Permissions.ActivityRecognition);
 
     public async Task RequestAsync(CancellationToken ct = default)
     {
@@ -2001,7 +2000,7 @@ public sealed class AndroidPermissionService : IPermissionService
         List<string> requested = [];
         if (!HasLocation)
             requested.AddRange([Permissions.AccessFineLocation, Permissions.AccessCoarseLocation]);
-        if (OperatingSystem.IsAndroidVersionAtLeast(ActivityRecognitionApi) && !HasActivityRecognition)
+        if (OperatingSystem.IsAndroidVersionAtLeast(29) && !HasActivityRecognition)
             requested.Add(Permissions.ActivityRecognition);
         if (requested.Count == 0)
             return;
@@ -6521,6 +6520,20 @@ public static class ToneSynthesizer
 
 
 ================================================================================
+FILE: src/MyDesktopApplication.Shared/Controls/CardVerdict.cs
+SIZE: .10 KB
+================================================================================
+
+namespace MyDesktopApplication.Shared.Controls;
+
+public enum CardVerdict
+{
+    Nope = -1,
+    Like = 1
+}
+
+
+================================================================================
 FILE: src/MyDesktopApplication.Shared/Controls/CelebrationCanvas.cs
 SIZE: 6.92 KB
 ================================================================================
@@ -7154,7 +7167,7 @@ public partial class Reveal : Decorator
 
 ================================================================================
 FILE: src/MyDesktopApplication.Shared/Controls/SwipeCard.cs
-SIZE: 8.61 KB
+SIZE: 8.58 KB
 ================================================================================
 
 using Avalonia;
@@ -7201,7 +7214,7 @@ public partial class SwipeCard : Border
     private double _lift;
     private double _settle;
     private int _flight;
-    private SwipeDirection _direction;
+    private CardVerdict _verdict;
 
     public SwipeCard()
     {
@@ -7210,7 +7223,7 @@ public partial class SwipeCard : Border
         ApplyMotion();
     }
 
-    public event EventHandler<SwipeDirection>? Committed;
+    public event EventHandler<CardVerdict>? Committed;
 
     [GeneratedStyledProperty]
     public partial bool ReduceMotion { get; set; }
@@ -7232,15 +7245,15 @@ public partial class SwipeCard : Border
         Flying
     }
 
-    public void Commit(SwipeDirection direction)
+    public void Commit(CardVerdict verdict)
     {
         if (_phase == Phase.Flying)
             CompleteFlight();
 
-        _direction = direction;
+        _verdict = verdict;
         _phase = Phase.Flying;
         _velocity = new Vector(
-            (int)direction * Math.Max(Math.Abs(_velocity.X), LaunchSpeed),
+            (int)verdict * Math.Max(Math.Abs(_velocity.X), LaunchSpeed),
             (_velocity.Y * 0.3) - 90);
 
         var flight = ++_flight;
@@ -7315,7 +7328,7 @@ public partial class SwipeCard : Border
         e.Handled = true;
 
         if (ShouldCommit())
-            Commit(_offset.X > 0 ? SwipeDirection.Like : SwipeDirection.Nope);
+            Commit(_offset.X > 0 ? CardVerdict.Like : CardVerdict.Nope);
         else
             ReturnHome();
     }
@@ -7359,9 +7372,9 @@ public partial class SwipeCard : Border
         if (_phase != Phase.Flying)
             return;
 
-        var direction = _direction;
+        var verdict = _verdict;
         _flight++;
-        Committed?.Invoke(this, direction);
+        Committed?.Invoke(this, verdict);
         Reset();
         _settle = ReduceMotion ? 0 : 1;
         ApplyMotion();
@@ -7411,7 +7424,7 @@ public partial class SwipeCard : Border
                 break;
 
             case Phase.Flying:
-                _velocity += new Vector((int)_direction * LaunchAcceleration * seconds, 0);
+                _velocity += new Vector((int)_verdict * LaunchAcceleration * seconds, 0);
                 _offset += _velocity * seconds;
                 if (Math.Abs(_offset.X) > (Bounds.Width * 1.25) + 60)
                 {
@@ -7460,20 +7473,6 @@ public partial class SwipeCard : Border
 
     private static double Approach(double value, double target, double step)
         => value < target ? Math.Min(target, value + step) : Math.Max(target, value - step);
-}
-
-
-================================================================================
-FILE: src/MyDesktopApplication.Shared/Controls/SwipeDirection.cs
-SIZE: .10 KB
-================================================================================
-
-namespace MyDesktopApplication.Shared.Controls;
-
-public enum SwipeDirection
-{
-    Nope = -1,
-    Like = 1
 }
 
 
@@ -11193,7 +11192,7 @@ SIZE: 4.20 KB
 
 ================================================================================
 FILE: src/MyDesktopApplication.Shared/Views/SwipeView.axaml.cs
-SIZE: 2.58 KB
+SIZE: 2.56 KB
 ================================================================================
 
 using Avalonia;
@@ -11227,8 +11226,8 @@ public partial class SwipeView : UserControl
 
         Card.PropertyChanged += OnCardPropertyChanged;
         Card.Committed += OnCommitted;
-        NopeButton.Click += (_, _) => Card.Commit(SwipeDirection.Nope);
-        LikeButton.Click += (_, _) => Card.Commit(SwipeDirection.Like);
+        NopeButton.Click += (_, _) => Card.Commit(CardVerdict.Nope);
+        LikeButton.Click += (_, _) => Card.Commit(CardVerdict.Like);
         KeyboardShortcuts.Attach(this, OnShortcut);
     }
 
@@ -11248,12 +11247,12 @@ public partial class SwipeView : UserControl
 
     private static double Between(double from, double to, double share) => from + ((to - from) * share);
 
-    private void OnCommitted(object? sender, SwipeDirection direction)
+    private void OnCommitted(object? sender, CardVerdict verdict)
     {
         if (DataContext is not SwipeViewModel viewModel)
             return;
 
-        if (direction == SwipeDirection.Like)
+        if (verdict == CardVerdict.Like)
             viewModel.LikeCommand.Execute(null);
         else
             viewModel.DislikeCommand.Execute(null);
@@ -11264,10 +11263,10 @@ public partial class SwipeView : UserControl
         switch (key)
         {
             case Key.Left:
-                Card.Commit(SwipeDirection.Nope);
+                Card.Commit(CardVerdict.Nope);
                 return true;
             case Key.Right:
-                Card.Commit(SwipeDirection.Like);
+                Card.Commit(CardVerdict.Like);
                 return true;
             default:
                 return false;
