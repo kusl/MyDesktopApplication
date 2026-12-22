@@ -6,7 +6,7 @@ using Xunit;
 
 namespace MyDesktopApplication.UI.Tests;
 
-public sealed class HeadlessFixture : IDisposable
+public sealed class HeadlessFixture : IAsyncDisposable
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(15);
@@ -39,7 +39,7 @@ public sealed class HeadlessFixture : IDisposable
         return condition();
     }
 
-    public void Dispose() => _session.Dispose();
+    public ValueTask DisposeAsync() => _session.DisposeAsync();
 }
 
 [CollectionDefinition(Name)]
