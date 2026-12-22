@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Tue Dec 22 08:31:38 AM EST 2026
+Generated: Tue Dec 22 09:12:17 AM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -26,11 +26,13 @@ DIRECTORY STRUCTURE:
 │   │       ├── MyDesktopApplication-net11.tar.gz
 │   │       ├── MyDesktopApplication-update.tar.gz
 │   │       ├── claude
-│   │       │   └── 1.md
+│   │       │   ├── 1.md
+│   │       │   └── 2.md
 │   │       ├── claude.md
 │   │       ├── commands.txt
 │   │       ├── gemini
-│   │       │   └── 1.md
+│   │       │   ├── 1.md
+│   │       │   └── 2.md
 │   │       ├── gemini.md
 │   │       ├── github-logs.txt
 │   │       ├── grok.md
