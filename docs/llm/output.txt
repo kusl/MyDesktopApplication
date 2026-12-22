@@ -605,4 +605,4 @@ user	0m0.478s
 sys	0m0.159s
 kushal@fedora:~/src/dotnet/MyDesktopApplication$ cd /home/kushal/src/dotnet/MyDesktopApplication; git rm -f src/MyDesktopApplication.Shared/Controls/SwipeDirection.cs; tar -xzf ~/Downloads/MyDesktopApplication-fix-1.tar.gz
 rm 'src/MyDesktopApplication.Shared/Controls/SwipeDirection.cs'
-kushal@fedora:~/src/dotnet/MyDesktopApplication$ 
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ cd /home/kushal/src/dotnet/MyDesktopApplication; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
