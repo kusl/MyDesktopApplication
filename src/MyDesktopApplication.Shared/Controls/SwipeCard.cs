@@ -42,7 +42,7 @@ public partial class SwipeCard : Border
     private double _lift;
     private double _settle;
     private int _flight;
-    private SwipeDirection _direction;
+    private CardVerdict _verdict;
 
     public SwipeCard()
     {
@@ -51,7 +51,7 @@ public partial class SwipeCard : Border
         ApplyMotion();
     }
 
-    public event EventHandler<SwipeDirection>? Committed;
+    public event EventHandler<CardVerdict>? Committed;
 
     [GeneratedStyledProperty]
     public partial bool ReduceMotion { get; set; }
@@ -73,15 +73,15 @@ public partial class SwipeCard : Border
         Flying
     }
 
-    public void Commit(SwipeDirection direction)
+    public void Commit(CardVerdict verdict)
     {
         if (_phase == Phase.Flying)
             CompleteFlight();
 
-        _direction = direction;
+        _verdict = verdict;
         _phase = Phase.Flying;
         _velocity = new Vector(
-            (int)direction * Math.Max(Math.Abs(_velocity.X), LaunchSpeed),
+            (int)verdict * Math.Max(Math.Abs(_velocity.X), LaunchSpeed),
             (_velocity.Y * 0.3) - 90);
 
         var flight = ++_flight;
@@ -156,7 +156,7 @@ public partial class SwipeCard : Border
         e.Handled = true;
 
         if (ShouldCommit())
-            Commit(_offset.X > 0 ? SwipeDirection.Like : SwipeDirection.Nope);
+            Commit(_offset.X > 0 ? CardVerdict.Like : CardVerdict.Nope);
         else
             ReturnHome();
     }
@@ -200,9 +200,9 @@ public partial class SwipeCard : Border
         if (_phase != Phase.Flying)
             return;
 
-        var direction = _direction;
+        var verdict = _verdict;
         _flight++;
-        Committed?.Invoke(this, direction);
+        Committed?.Invoke(this, verdict);
         Reset();
         _settle = ReduceMotion ? 0 : 1;
         ApplyMotion();
@@ -252,7 +252,7 @@ public partial class SwipeCard : Border
                 break;
 
             case Phase.Flying:
-                _velocity += new Vector((int)_direction * LaunchAcceleration * seconds, 0);
+                _velocity += new Vector((int)_verdict * LaunchAcceleration * seconds, 0);
                 _offset += _velocity * seconds;
                 if (Math.Abs(_offset.X) > (Bounds.Width * 1.25) + 60)
                 {

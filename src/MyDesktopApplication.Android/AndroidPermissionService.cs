@@ -11,7 +11,6 @@ namespace MyDesktopApplication.Android;
 public sealed class AndroidPermissionService : IPermissionService
 {
     private const int RequestCode = 7301;
-    private const int ActivityRecognitionApi = 29;
 
     public bool IsSupported => true;
 
@@ -22,7 +21,7 @@ public sealed class AndroidPermissionService : IPermissionService
     public static bool HasLocation => HasFineLocation || IsGranted(Permissions.AccessCoarseLocation);
 
     public static bool HasActivityRecognition
-        => !OperatingSystem.IsAndroidVersionAtLeast(ActivityRecognitionApi) || IsGranted(Permissions.ActivityRecognition);
+        => !OperatingSystem.IsAndroidVersionAtLeast(29) || IsGranted(Permissions.ActivityRecognition);
 
     public async Task RequestAsync(CancellationToken ct = default)
     {
@@ -32,7 +31,7 @@ public sealed class AndroidPermissionService : IPermissionService
         List<string> requested = [];
         if (!HasLocation)
             requested.AddRange([Permissions.AccessFineLocation, Permissions.AccessCoarseLocation]);
-        if (OperatingSystem.IsAndroidVersionAtLeast(ActivityRecognitionApi) && !HasActivityRecognition)
+        if (OperatingSystem.IsAndroidVersionAtLeast(29) && !HasActivityRecognition)
             requested.Add(Permissions.ActivityRecognition);
         if (requested.Count == 0)
             return;

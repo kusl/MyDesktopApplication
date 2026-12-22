@@ -29,8 +29,8 @@ public partial class SwipeView : UserControl
 
         Card.PropertyChanged += OnCardPropertyChanged;
         Card.Committed += OnCommitted;
-        NopeButton.Click += (_, _) => Card.Commit(SwipeDirection.Nope);
-        LikeButton.Click += (_, _) => Card.Commit(SwipeDirection.Like);
+        NopeButton.Click += (_, _) => Card.Commit(CardVerdict.Nope);
+        LikeButton.Click += (_, _) => Card.Commit(CardVerdict.Like);
         KeyboardShortcuts.Attach(this, OnShortcut);
     }
 
@@ -50,12 +50,12 @@ public partial class SwipeView : UserControl
 
     private static double Between(double from, double to, double share) => from + ((to - from) * share);
 
-    private void OnCommitted(object? sender, SwipeDirection direction)
+    private void OnCommitted(object? sender, CardVerdict verdict)
     {
         if (DataContext is not SwipeViewModel viewModel)
             return;
 
-        if (direction == SwipeDirection.Like)
+        if (verdict == CardVerdict.Like)
             viewModel.LikeCommand.Execute(null);
         else
             viewModel.DislikeCommand.Execute(null);
@@ -66,10 +66,10 @@ public partial class SwipeView : UserControl
         switch (key)
         {
             case Key.Left:
-                Card.Commit(SwipeDirection.Nope);
+                Card.Commit(CardVerdict.Nope);
                 return true;
             case Key.Right:
-                Card.Commit(SwipeDirection.Like);
+                Card.Commit(CardVerdict.Like);
                 return true;
             default:
                 return false;
