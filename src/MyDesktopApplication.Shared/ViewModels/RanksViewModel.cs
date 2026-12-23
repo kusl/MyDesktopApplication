@@ -125,7 +125,7 @@ public partial class RanksViewModel : PageViewModel
         var range = values.Max() - lowest;
         return range <= 0
             ? _ => 1
-            : score => SmallestShare + ((1 - SmallestShare) * (score - lowest) / range);
+            : score => double.Lerp(SmallestShare, 1, (score - lowest) / range);
     }
 
     private static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";

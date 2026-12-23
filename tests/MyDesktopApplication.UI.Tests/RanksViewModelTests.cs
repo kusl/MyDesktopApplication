@@ -41,6 +41,20 @@ public class RanksViewModelTests
     }
 
     [Fact]
+    public async Task Refresh_FillsTheLeadersMeterCompletely_WhenRatingsAreFractional()
+    {
+        var vm = new RanksViewModel(
+            Fakes.Swipes(),
+            Fakes.Matches(Fakes.Match("FRA", "DEU"), Fakes.Match("DEU", "FRA"), Fakes.Match("DEU", "FRA")));
+
+        await vm.RefreshAsync();
+
+        vm.MatchRows.Select(row => row.Country.Code).ShouldBe(["DEU", "FRA"]);
+        vm.MatchRows[0].Share.ShouldBe(1);
+        vm.MatchRows[1].Share.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
     public async Task Refresh_IsEmptyWithoutVotes()
     {
         var vm = new RanksViewModel(Fakes.Swipes(), Fakes.Matches());
