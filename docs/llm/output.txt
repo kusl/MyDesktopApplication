@@ -1,4 +1,4 @@
-kushal@fedora:~/src/dotnet/myblazorplayground$ cd /home/kushal/src/dotnet/MyDesktopApplication; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet build --configuration Release; time dotnet test; time dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"; time dotnet list package; time dotnet list package --outdated; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
+kushal@fedora:~/src/dotnet/MyDesktopApplication$ cd /home/kushal/src/dotnet/MyDesktopApplication; time dotnet workload restore; time dotnet clean; time dotnet restore; time dotnet build; time dotnet build --configuration Release; time dotnet test; time dotnet test --test-modules "tests/*/bin/Debug/net11.0/*.Tests.dll"; time dotnet list package; time dotnet list package --outdated; time dotnet format; time sh export.sh; time dotnet --info; time dnf info dotnet-sdk-11.0.x86_64; time dnf search dotnet-sdk;
 
 Skipping NuGet package signature verification.
 Updated advertising manifest microsoft.net.workloads.
@@ -77,153 +77,138 @@ Garbage collecting for SDK feature band(s) 10.0.100 11.0.100...
 
 Successfully updated workload(s): android.
 
-Build started 12/23/2026 9:55:10 AM.
+Build started 12/23/2026 10:06:22 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.21
-Build started 12/23/2026 9:55:10 AM.
+Time Elapsed 00:00:00.22
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.01
-Build started 12/23/2026 9:55:10 AM.
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.08
-Build started 12/23/2026 9:55:10 AM.
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.04
-Build started 12/23/2026 9:55:10 AM.
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.03
-Build started 12/23/2026 9:55:10 AM.
+Time Elapsed 00:00:00.05
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.04
-Build started 12/23/2026 9:55:10 AM.
+Time Elapsed 00:00:00.05
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.07
-Build started 12/23/2026 9:55:10 AM.
+Time Elapsed 00:00:00.08
+Build started 12/23/2026 10:06:23 AM.
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.09
+Time Elapsed 00:00:00.11
 Installing workloads: 
 
 
-real	0m1.907s
-user	0m1.455s
-sys	0m0.339s
+real	0m1.896s
+user	0m1.553s
+sys	0m0.322s
 
-Build succeeded in 0.9s
+Build succeeded in 0.5s
 
-real	0m1.006s
-user	0m0.136s
-sys	0m0.034s
+real	0m0.621s
+user	0m0.114s
+sys	0m0.035s
+Restore complete (0.1s)
+
+Build succeeded in 0.1s
+
+real	0m0.271s
+user	0m0.104s
+sys	0m0.036s
+Restore complete (0.1s)
+  MyDesktopApplication.Core net11.0 succeeded (1.1s) → src/MyDesktopApplication.Core/bin/Debug/net11.0/MyDesktopApplication.Core.dll
+  MyDesktopApplication.Infrastructure net11.0 succeeded (0.3s) → src/MyDesktopApplication.Infrastructure/bin/Debug/net11.0/MyDesktopApplication.Infrastructure.dll
+  MyDesktopApplication.Core.Tests net11.0 succeeded (0.3s) → tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll
+  MyDesktopApplication.Integration.Tests net11.0 succeeded (0.3s) → tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll
+  MyDesktopApplication.Shared net11.0 succeeded (1.6s) → src/MyDesktopApplication.Shared/bin/Debug/net11.0/MyDesktopApplication.Shared.dll
+  MyDesktopApplication.UI.Tests net11.0 succeeded (0.6s) → tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll
+  MyDesktopApplication.Desktop net11.0 succeeded (1.0s) → src/MyDesktopApplication.Desktop/bin/Debug/net11.0/MyDesktopApplication.Desktop.dll
+  MyDesktopApplication.Core net11.0 succeeded (0.0s) → src/MyDesktopApplication.Core/bin/Debug/net11.0/MyDesktopApplication.Core.dll
+  MyDesktopApplication.Shared net11.0 succeeded (0.0s) → src/MyDesktopApplication.Shared/bin/Debug/net11.0/MyDesktopApplication.Shared.dll
+  MyDesktopApplication.Infrastructure net11.0 succeeded (0.0s) → src/MyDesktopApplication.Infrastructure/bin/Debug/net11.0/MyDesktopApplication.Infrastructure.dll
+  MyDesktopApplication.Android net11.0-android succeeded (16.2s) → src/MyDesktopApplication.Android/bin/Debug/net11.0-android/MyDesktopApplication.Android.dll
+
+Build succeeded in 19.3s
+
+real	0m19.431s
+user	0m0.498s
+sys	0m0.089s
 Restore complete (0.2s)
-
-Build succeeded in 0.2s
-
-real	0m0.375s
-user	0m0.111s
-sys	0m0.037s
-Restore complete (0.2s)
-  MyDesktopApplication.Core net11.0 succeeded (0.3s) → src/MyDesktopApplication.Core/bin/Debug/net11.0/MyDesktopApplication.Core.dll
-  MyDesktopApplication.Core.Tests net11.0 succeeded (0.4s) → tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll
-  MyDesktopApplication.Infrastructure net11.0 succeeded (0.4s) → src/MyDesktopApplication.Infrastructure/bin/Debug/net11.0/MyDesktopApplication.Infrastructure.dll
-  MyDesktopApplication.Integration.Tests net11.0 succeeded (0.8s) → tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll
-  MyDesktopApplication.Shared net11.0 succeeded (2.5s) → src/MyDesktopApplication.Shared/bin/Debug/net11.0/MyDesktopApplication.Shared.dll
-  MyDesktopApplication.UI.Tests net11.0 succeeded (0.7s) → tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll
-  MyDesktopApplication.Desktop net11.0 succeeded (1.3s) → src/MyDesktopApplication.Desktop/bin/Debug/net11.0/MyDesktopApplication.Desktop.dll
-  MyDesktopApplication.Core net11.0 succeeded (0.1s) → src/MyDesktopApplication.Core/bin/Debug/net11.0/MyDesktopApplication.Core.dll
-  MyDesktopApplication.Infrastructure net11.0 succeeded (0.1s) → src/MyDesktopApplication.Infrastructure/bin/Debug/net11.0/MyDesktopApplication.Infrastructure.dll
-  MyDesktopApplication.Shared net11.0 succeeded (0.1s) → src/MyDesktopApplication.Shared/bin/Debug/net11.0/MyDesktopApplication.Shared.dll
-  MyDesktopApplication.Android net11.0-android succeeded (18.6s) → src/MyDesktopApplication.Android/bin/Debug/net11.0-android/MyDesktopApplication.Android.dll
-
-Build succeeded in 21.8s
-
-real	0m21.950s
-user	0m0.497s
-sys	0m0.079s
-Restore complete (0.3s)
-  MyDesktopApplication.Core net11.0 succeeded (0.1s) → src/MyDesktopApplication.Core/bin/Release/net11.0/MyDesktopApplication.Core.dll
-  MyDesktopApplication.Infrastructure net11.0 succeeded (0.2s) → src/MyDesktopApplication.Infrastructure/bin/Release/net11.0/MyDesktopApplication.Infrastructure.dll
-  MyDesktopApplication.Core.Tests net11.0 succeeded (0.2s) → tests/MyDesktopApplication.Core.Tests/bin/Release/net11.0/MyDesktopApplication.Core.Tests.dll
-  MyDesktopApplication.Integration.Tests net11.0 succeeded (0.3s) → tests/MyDesktopApplication.Integration.Tests/bin/Release/net11.0/MyDesktopApplication.Integration.Tests.dll
-  MyDesktopApplication.Shared net11.0 succeeded (1.3s) → src/MyDesktopApplication.Shared/bin/Release/net11.0/MyDesktopApplication.Shared.dll
-  MyDesktopApplication.UI.Tests net11.0 succeeded (0.3s) → tests/MyDesktopApplication.UI.Tests/bin/Release/net11.0/MyDesktopApplication.UI.Tests.dll
-  MyDesktopApplication.Desktop net11.0 succeeded (0.8s) → src/MyDesktopApplication.Desktop/bin/Release/net11.0/MyDesktopApplication.Desktop.dll
+  MyDesktopApplication.Core net11.0 succeeded (0.3s) → src/MyDesktopApplication.Core/bin/Release/net11.0/MyDesktopApplication.Core.dll
+  MyDesktopApplication.Infrastructure net11.0 succeeded (0.4s) → src/MyDesktopApplication.Infrastructure/bin/Release/net11.0/MyDesktopApplication.Infrastructure.dll
+  MyDesktopApplication.Core.Tests net11.0 succeeded (0.4s) → tests/MyDesktopApplication.Core.Tests/bin/Release/net11.0/MyDesktopApplication.Core.Tests.dll
+  MyDesktopApplication.Integration.Tests net11.0 succeeded (0.4s) → tests/MyDesktopApplication.Integration.Tests/bin/Release/net11.0/MyDesktopApplication.Integration.Tests.dll
+  MyDesktopApplication.Shared net11.0 succeeded (1.7s) → src/MyDesktopApplication.Shared/bin/Release/net11.0/MyDesktopApplication.Shared.dll
+  MyDesktopApplication.UI.Tests net11.0 succeeded (0.5s) → tests/MyDesktopApplication.UI.Tests/bin/Release/net11.0/MyDesktopApplication.UI.Tests.dll
+  MyDesktopApplication.Desktop net11.0 succeeded (0.7s) → src/MyDesktopApplication.Desktop/bin/Release/net11.0/MyDesktopApplication.Desktop.dll
   MyDesktopApplication.Core net11.0 succeeded (0.0s) → src/MyDesktopApplication.Core/bin/Release/net11.0/MyDesktopApplication.Core.dll
-  MyDesktopApplication.Shared net11.0 succeeded (0.1s) → src/MyDesktopApplication.Shared/bin/Release/net11.0/MyDesktopApplication.Shared.dll
-  MyDesktopApplication.Infrastructure net11.0 succeeded (0.1s) → src/MyDesktopApplication.Infrastructure/bin/Release/net11.0/MyDesktopApplication.Infrastructure.dll
-  MyDesktopApplication.Android net11.0-android succeeded with 1 warning(s) (16.4s) → src/MyDesktopApplication.Android/bin/Release/net11.0-android/MyDesktopApplication.Android.dll
+  MyDesktopApplication.Shared net11.0 succeeded (0.0s) → src/MyDesktopApplication.Shared/bin/Release/net11.0/MyDesktopApplication.Shared.dll
+  MyDesktopApplication.Infrastructure net11.0 succeeded (0.0s) → src/MyDesktopApplication.Infrastructure/bin/Release/net11.0/MyDesktopApplication.Infrastructure.dll
+  MyDesktopApplication.Android net11.0-android succeeded with 1 warning(s) (17.2s) → src/MyDesktopApplication.Android/bin/Release/net11.0-android/MyDesktopApplication.Android.dll
     /home/kushal/.dotnet/packs/Microsoft.Android.Sdk.Linux/37.2.65/tools/Xamarin.Android.Common.targets(529,3): warning XA0119: ReadyToRun has been disabled because trimming is disabled. Set the 'PublishTrimmed' MSBuild property to 'true' to use ReadyToRun.
 
-Build succeeded with 1 warning(s) in 18.4s
+Build succeeded with 1 warning(s) in 19.7s
 
-real	0m18.525s
-user	0m0.488s
-sys	0m0.053s
-  csproj                                                                                                         (0.5s)
+real	0m19.831s
+user	0m0.510s
+sys	0m0.070s
+  csproj                                                                                                         (0.4s)
 Unable to run this project because multiple devices are available. Please specify which device to use by passing the --device argument with one of the following values:
 
-real	0m2.572s
-user	0m2.178s
-sys	0m0.305s
-Running tests from tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll (net11.0|x64)
+real	0m1.759s
+user	0m1.655s
+sys	0m0.256s
 Running tests from tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64)
 Running tests from tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll (net11.0|x64)
-failed MyDesktopApplication.UI.Tests.RanksViewModelTests.Refresh_ScalesEveryMeterBetweenZeroAndOne (47ms)
-  from tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64)
-  Shouldly.ShouldAssertException : vm.SwipeRows[0].Share
-      should be
-  1d
-      but was
-  0.9999999999999998d
-    at MyDesktopApplication.UI.Tests.RanksViewModelTests.Refresh_ScalesEveryMeterBetweenZeroAndOne() in tests/MyDesktopApplication.UI.Tests/RanksViewModelTests.cs:39
-    at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
-    at System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(Task task)
-    at System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task, ConfigureAwaitOptions options)
-    --- End of stack trace from previous location ---
-    at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
-    at System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(Task task)
-    at System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task, ConfigureAwaitOptions options)
+Running tests from tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll (net11.0|x64)
 tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll (net11.0|x64) passed [✓81/x0/↓0] (734ms)
-LogRecord.Timestamp:               2026-12-23T14:55:56.6206204Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.6206204Z
+LogRecord.Timestamp:               2026-12-23T15:07:06.9150732Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:06.9150732Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
-LogRecord.FormattedMessage:        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+LogRecord.FormattedMessage:        Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
 PRAGMA journal_mode = 'wal';
 LogRecord.Body:                    Executed DbCommand ({elapsed}ms) [Parameters=[{parameters}], CommandType='{commandType}', CommandTimeout='{commandTimeout}']{newLine}{commandText}
 LogRecord.Attributes (Key:Value):
-    elapsed: 8
+    elapsed: 7
     parameters: 
     commandType: Text
     commandTimeout: 30
@@ -239,14 +224,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7266200Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7266200Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0218012Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0218012Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -290,14 +275,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7268163Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7268163Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0221024Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0221024Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -349,14 +334,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7269034Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7269034Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0222225Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0222225Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -398,14 +383,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7269834Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7269834Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0223064Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0223064Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -455,14 +440,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7270564Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7270564Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0223853Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0223853Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -504,14 +489,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7271259Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7271259Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0224555Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0224555Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -535,14 +520,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7271882Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7271882Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0225180Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0225180Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -566,14 +551,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7272691Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7272691Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0225782Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0225782Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -597,14 +582,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7273322Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7273322Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0226344Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0226344Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -628,14 +613,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.7273888Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.7273888Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.0226963Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.0226963Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -659,14 +644,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:56.9637686Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:56.9637686Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.2600329Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.2600329Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -696,14 +681,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.0556241Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.0556241Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.3549037Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.3549037Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -729,14 +714,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.1024651Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.1024651Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.3992200Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.3992200Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -766,14 +751,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.1266532Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.1266532Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.4231806Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.4231806Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -799,14 +784,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.1279565Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.1279565Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.4243205Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.4243205Z
 LogRecord.CategoryName:            MyDesktopApplication.Infrastructure.Repositories.GameStateRepository
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -820,14 +805,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.1572964Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.1572964Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.4353367Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.4353367Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -857,14 +842,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.1634334Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.1634334Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.4584939Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.4584939Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -894,14 +879,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.2071916Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.2071916Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.5070176Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.5070176Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -929,14 +914,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.2108596Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.2108596Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.5104620Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.5104620Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -964,14 +949,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.2136959Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.2136959Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.5127994Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.5127994Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -999,14 +984,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.2422732Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.2422732Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.5407863Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.5407863Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1036,31 +1021,31 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.2608366Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.2608366Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.5575158Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.5575158Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
-LogRecord.FormattedMessage:        Executed DbCommand (0ms) [Parameters=[@p8='?' (DbType = Guid), @p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (Size = 10), @p5='?' (DbType = Int32), @p6='?' (DbType = Int32), @p7='?' (Size = 28)], CommandType='Text', CommandTimeout='30']
-UPDATE "GameStates" SET "BestStreak" = @p0, "CurrentScore" = @p1, "CurrentStreak" = @p2, "HighScore" = @p3, "SelectedQuestionType" = @p4, "TotalAnswered" = @p5, "TotalCorrect" = @p6, "UpdatedAt" = @p7
-WHERE "Id" = @p8
+LogRecord.FormattedMessage:        Executed DbCommand (0ms) [Parameters=[@p3='?' (DbType = Guid), @p0='?' (Size = 10), @p1='?' (DbType = Int32), @p2='?' (Size = 28)], CommandType='Text', CommandTimeout='30']
+UPDATE "GameStates" SET "SelectedQuestionType" = @p0, "TotalAnswered" = @p1, "UpdatedAt" = @p2
+WHERE "Id" = @p3
 RETURNING 1;
 LogRecord.Body:                    Executed DbCommand ({elapsed}ms) [Parameters=[{parameters}], CommandType='{commandType}', CommandTimeout='{commandTimeout}']{newLine}{commandText}
 LogRecord.Attributes (Key:Value):
     elapsed: 0
-    parameters: @p8='?' (DbType = Guid), @p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (Size = 10), @p5='?' (DbType = Int32), @p6='?' (DbType = Int32), @p7='?' (Size = 28)
+    parameters: @p3='?' (DbType = Guid), @p0='?' (Size = 10), @p1='?' (DbType = Int32), @p2='?' (Size = 28)
     commandType: Text
     commandTimeout: 30
     newLine: 
 
-    commandText: UPDATE "GameStates" SET "BestStreak" = @p0, "CurrentScore" = @p1, "CurrentStreak" = @p2, "HighScore" = @p3, "SelectedQuestionType" = @p4, "TotalAnswered" = @p5, "TotalCorrect" = @p6, "UpdatedAt" = @p7
-WHERE "Id" = @p8
+    commandText: UPDATE "GameStates" SET "SelectedQuestionType" = @p0, "TotalAnswered" = @p1, "UpdatedAt" = @p2
+WHERE "Id" = @p3
 RETURNING 1;
     OriginalFormat (a.k.a Body): Executed DbCommand ({elapsed}ms) [Parameters=[{parameters}], CommandType='{commandType}', CommandTimeout='{commandTimeout}']{newLine}{commandText}
 LogRecord.EventId:                 20101
@@ -1071,14 +1056,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3117507Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3117507Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6082773Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6082773Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1104,14 +1089,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3273055Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3273055Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6244871Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6244871Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1137,14 +1122,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3323242Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3323242Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6298243Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6298243Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1174,14 +1159,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3493660Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3493660Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6463898Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6463898Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1209,14 +1194,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3808160Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3808160Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6836823Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6836823Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1240,14 +1225,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3843533Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3843533Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6875035Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6875035Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1291,14 +1276,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3844688Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3844688Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6876468Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6876468Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1350,14 +1335,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3845895Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3845895Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6877244Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6877244Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1399,14 +1384,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3847094Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3847094Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6877984Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6877984Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1456,14 +1441,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3848257Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3848257Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6878744Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6878744Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1505,14 +1490,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3849377Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3849377Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6879458Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6879458Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1536,14 +1521,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3850331Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3850331Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6880020Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6880020Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1567,14 +1552,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3851250Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3851250Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6880581Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6880581Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1598,14 +1583,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3852226Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3852226Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6881115Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6881115Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1629,14 +1614,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.3853150Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.3853150Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6881674Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6881674Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1660,14 +1645,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4058008Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4058008Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6940373Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6940373Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1697,14 +1682,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4063465Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4063465Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6944983Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6944983Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1730,14 +1715,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4068229Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4068229Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6949195Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6949195Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1767,14 +1752,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4071134Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4071134Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6952059Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6952059Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1800,14 +1785,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4071928Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4071928Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6952891Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6952891Z
 LogRecord.CategoryName:            MyDesktopApplication.Infrastructure.Repositories.GameStateRepository
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1821,14 +1806,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4077337Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4077337Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6957303Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6957303Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1858,14 +1843,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4082605Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4082605Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6962202Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6962202Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1895,14 +1880,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4098673Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4098673Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6979398Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6979398Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1930,14 +1915,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4102260Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4102260Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6982741Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6982741Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -1965,14 +1950,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4105560Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4105560Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6985941Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6985941Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2000,14 +1985,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4109188Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4109188Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.6989301Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.6989301Z
 LogRecord.CategoryName:            MyDesktopApplication.Infrastructure.Observability.GameTelemetry
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2023,14 +2008,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4157794Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4157794Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7040407Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7040407Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2060,14 +2045,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4165637Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4165637Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7048995Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7048995Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2095,14 +2080,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4251992Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4251992Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7131645Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7131645Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2126,14 +2111,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4260547Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4260547Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7141955Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7141955Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2163,14 +2148,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4264602Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4264602Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7147934Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7147934Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2200,14 +2185,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4269744Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4269744Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7153981Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7153981Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2237,14 +2222,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4274512Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4274512Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7159598Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7159598Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2274,14 +2259,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4288430Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4288430Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7179512Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7179512Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2309,14 +2294,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4291828Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4291828Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7185508Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7185508Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2344,14 +2329,14 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-LogRecord.Timestamp:               2026-12-23T14:55:57.4295458Z
-LogRecord.ObservedTimestamp:       2026-12-23T14:55:57.4295458Z
+LogRecord.Timestamp:               2026-12-23T15:07:07.7189871Z
+LogRecord.ObservedTimestamp:       2026-12-23T15:07:07.7189871Z
 LogRecord.CategoryName:            Microsoft.EntityFrameworkCore.Database.Command
 LogRecord.Severity:                Info
 LogRecord.SeverityText:            Information
@@ -2379,31 +2364,29 @@ Instrumentation scope (Logger):
 Resource associated with LogRecord:
 service.name: MyDesktopApplication
 service.version: 1.0.1.0
-service.instance.id: 4a7c7c0f-b8ae-4b70-891c-b8ff1b155688
+service.instance.id: 258d5db4-97d7-4ee8-8df4-acc4c87c625e
 telemetry.sdk.name: opentelemetry
 telemetry.sdk.language: dotnet
 telemetry.sdk.version: 1.22.0
 Schema URL: https://opentelemetry.io/schemas/1.45.0
 
-tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (1s 770ms)
-tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64) failed with 1 error(s) [✓92/x1/↓0] (3s 729ms)
-Exit code: 2
+tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (1s 773ms)
+tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64) passed [✓94/x0/↓0] (3s 771ms)
 
-Test run summary: Failed!
+Test run summary: Passed!
+  tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (1s 773ms)
+  tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64) passed [✓94/x0/↓0] (3s 771ms)
   tests/MyDesktopApplication.Core.Tests/bin/Debug/net11.0/MyDesktopApplication.Core.Tests.dll (net11.0|x64) passed [✓81/x0/↓0] (734ms)
-  tests/MyDesktopApplication.UI.Tests/bin/Debug/net11.0/MyDesktopApplication.UI.Tests.dll (net11.0|x64) failed with 1 error(s) [✓92/x1/↓0] (3s 729ms)
-  tests/MyDesktopApplication.Integration.Tests/bin/Debug/net11.0/MyDesktopApplication.Integration.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (1s 770ms)
 
-  total: 219
-  failed: 1
-  succeeded: 218
+  total: 220
+  failed: 0
+  succeeded: 220
   skipped: 0
-  duration: 3s 906ms
-Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+  duration: 3s 951ms
 
-real	0m4.037s
-user	0m9.216s
-sys	0m1.004s
+real	0m4.082s
+user	0m9.158s
+sys	0m0.992s
 Restore complete (0.1s)
 
 Build succeeded in 0.1s
@@ -2485,9 +2468,9 @@ Project 'MyDesktopApplication.UI.Tests' has the following package references
 
 (A) : Auto-referenced package.
 
-real	0m1.569s
-user	0m1.284s
-sys	0m0.431s
+real	0m1.688s
+user	0m1.396s
+sys	0m0.395s
 Restore complete (0.1s)
 
 Build succeeded in 0.2s
@@ -2504,13 +2487,13 @@ The given project `MyDesktopApplication.Core.Tests` has no updates given the cur
 The given project `MyDesktopApplication.Integration.Tests` has no updates given the current sources.
 The given project `MyDesktopApplication.UI.Tests` has no updates given the current sources.
 
-real	0m4.165s
-user	0m3.541s
-sys	0m0.475s
+real	0m2.329s
+user	0m2.299s
+sys	0m0.392s
 
-real	0m7.598s
-user	0m17.510s
-sys	0m1.193s
+real	0m7.658s
+user	0m17.653s
+sys	0m1.150s
 ==============================================
   Generating Clean Project Export
 ==============================================
@@ -2724,9 +2707,9 @@ Processed: tests/MyDesktopApplication.UI.Tests/ToneSynthesizerTests.cs
 
 Export Complete: docs/llm/dump.txt
 
-real	0m2.253s
-user	0m1.202s
-sys	0m1.454s
+real	0m2.308s
+user	0m1.205s
+sys	0m1.485s
 .NET SDK:
  Version:           11.0.100
  Commit:            297acf930f
@@ -2779,11 +2762,11 @@ Learn more:
 Download .NET:
   https://aka.ms/dotnet/download
 
-real	0m0.031s
-user	0m0.014s
-sys	0m0.008s
+real	0m0.032s
+user	0m0.012s
+sys	0m0.011s
 Updating and loading repositories:
- Fedora 45 - x86_64 - Updates                                                                                                                                               100% |  62.0 KiB/s |  11.3 KiB |  00m00s
+Last metadata expiration check: 0:11:09 ago on 2026-12-23 14:56:15.
 Repositories loaded.
 Installed packages
 Name            : dotnet-sdk-11.0
@@ -2810,11 +2793,11 @@ Description     : The .NET SDK is a collection of command line applications to
                 : applications and micro-services.
 Vendor          : Fedora Project
 
-real	0m0.844s
-user	0m0.525s
-sys	0m0.238s
+real	0m0.943s
+user	0m0.519s
+sys	0m0.291s
 Updating and loading repositories:
-Last metadata expiration check: 0:00:01 ago on 2026-12-23 14:56:15.
+Last metadata expiration check: 0:11:10 ago on 2026-12-23 14:56:15.
 Repositories loaded.
 Matched fields: name
  dotnet-sdk-10.0.x86_64	.NET 10.0 Software Development Kit
@@ -2826,7 +2809,7 @@ Matched fields: name
  dotnet-sdk-dbg-10.0.x86_64	Managed debug symbols for the .NET 10.0 Software Development Kit
  dotnet-sdk-dbg-11.0.x86_64	Managed debug symbols for the .NET 11.0 Software Development Kit
 
-real	0m0.583s
-user	0m0.461s
-sys	0m0.175s
+real	0m0.664s
+user	0m0.532s
+sys	0m0.178s
 kushal@fedora:~/src/dotnet/MyDesktopApplication$ 

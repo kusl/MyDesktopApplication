@@ -1,6 +1,6 @@
 ===============================================================================
 PROJECT EXPORT (GIT TRACKED ONLY)
-Generated: Wed Dec 23 09:56:12 AM EST 2026
+Generated: Wed Dec 23 10:07:21 AM EST 2026
 Project Path: /home/kushal/src/dotnet/MyDesktopApplication
 ===============================================================================
 
@@ -28,7 +28,8 @@ DIRECTORY STRUCTURE:
 │   │       ├── claude
 │   │       │   ├── 1.md
 │   │       │   ├── 2.md
-│   │       │   └── 3.md
+│   │       │   ├── 3.md
+│   │       │   └── 4.md
 │   │       ├── claude.md
 │   │       ├── commands.txt
 │   │       ├── gemini
@@ -9321,7 +9322,7 @@ public partial class RanksViewModel : PageViewModel
         var range = values.Max() - lowest;
         return range <= 0
             ? _ => 1
-            : score => SmallestShare + ((1 - SmallestShare) * (score - lowest) / range);
+            : score => double.Lerp(SmallestShare, 1, (score - lowest) / range);
     }
 
     private static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
@@ -14149,7 +14150,7 @@ SIZE: .99 KB
 
 ================================================================================
 FILE: tests/MyDesktopApplication.UI.Tests/RanksViewModelTests.cs
-SIZE: 2.57 KB
+SIZE: 3.05 KB
 ================================================================================
 
 using MyDesktopApplication.Core.Interfaces;
@@ -14192,6 +14193,20 @@ public class RanksViewModelTests
 
         vm.SwipeRows[0].Share.ShouldBe(1);
         vm.SwipeRows.ShouldAllBe(row => row.Share > 0 && row.Share <= 1);
+    }
+
+    [Fact]
+    public async Task Refresh_FillsTheLeadersMeterCompletely_WhenRatingsAreFractional()
+    {
+        var vm = new RanksViewModel(
+            Fakes.Swipes(),
+            Fakes.Matches(Fakes.Match("FRA", "DEU"), Fakes.Match("DEU", "FRA"), Fakes.Match("DEU", "FRA")));
+
+        await vm.RefreshAsync();
+
+        vm.MatchRows.Select(row => row.Country.Code).ShouldBe(["DEU", "FRA"]);
+        vm.MatchRows[0].Share.ShouldBe(1);
+        vm.MatchRows[1].Share.ShouldBeGreaterThan(0);
     }
 
     [Fact]
